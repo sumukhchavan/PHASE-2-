@@ -1,0 +1,46 @@
+<!-- templates/components/navbar.html -->
+<nav class="dashboard-navbar no-select">
+
+  <!-- Brand -->
+  <a class="navbar-brand" href="/">
+    <div class="brand-icon">🛡</div>
+    <div>
+      <div class="brand-name">SDN DDoS Shield</div>
+      <div class="brand-sub">Hybrid SVM-RF Framework</div>
+    </div>
+  </a>
+
+  <!-- Center stats -->
+  <div class="navbar-center d-none d-lg-flex">
+    <div class="navbar-stat">
+      <span class="label">PPS</span>
+      <span class="value" id="nav-pps">0</span>
+    </div>
+    <div class="navbar-stat">
+      <span class="label">State</span>
+      <span class="value" id="nav-state">IDLE</span>
+    </div>
+    <div class="navbar-stat">
+      <span class="label">Mode</span>
+      <span class="value">Live</span>
+    </div>
+  </div>
+
+  <!-- Right -->
+  <div class="navbar-right">
+
+    <!-- Connection status -->
+    <div class="navbar-stat">
+      <span class="pulse-dot red" id="conn-dot"></span>
+      <span id="conn-label" style="font-size:11px;">Connecting...</span>
+    </div>
+
+    <!-- Clock -->
+    <div id="clock" title="Current time">00:00:00</div>
+
+    <!-- Mobile sidebar toggle -->
+    <button id="sidebar-toggle" class="btn-neon ghost d-lg-none"
+            style="padding:6px 10px;" title="Toggle sidebar">☰</button>
+  </div>
+
+</nav>

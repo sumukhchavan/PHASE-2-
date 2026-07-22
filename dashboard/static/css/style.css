@@ -1,0 +1,181 @@
+/* ============================================================
+   style.css — Global Design System
+   Dark glassmorphism NOC dashboard
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ── CSS Variables ─────────────────────────────────────────── */
+:root {
+  /* Backgrounds */
+  --bg-body:       #080c18;
+  --bg-primary:    #0a0e1a;
+  --bg-surface:    #0f1629;
+  --bg-card:       #141c2e;
+  --bg-card-hover: #1a2340;
+  --bg-sidebar:    #0c1020;
+  --bg-navbar:     rgba(10, 14, 26, 0.92);
+
+  /* Accent Colors */
+  --accent-blue:     #1976D2;
+  --accent-blue-lt:  #42A5F5;
+  --accent-cyan:     #00BCD4;
+  --accent-green:    #00E676;
+  --accent-green-dk: #00C853;
+  --accent-red:      #FF1744;
+  --accent-red-lt:   #FF5252;
+  --accent-orange:   #FF9100;
+  --accent-purple:   #7C4DFF;
+  --accent-yellow:   #FFD600;
+  --accent-grey:     #78909C;
+
+  /* Text */
+  --text-primary:  #E8EAED;
+  --text-secondary:#9AA0B2;
+  --text-muted:    #5C6379;
+  --text-bright:   #FFFFFF;
+
+  /* Glass */
+  --glass-bg:      rgba(255, 255, 255, 0.04);
+  --glass-border:  rgba(255, 255, 255, 0.08);
+  --glass-shadow:  0 8px 32px rgba(0, 0, 0, 0.4);
+
+  /* Borders */
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-active: rgba(25, 118, 210, 0.4);
+
+  /* Glow */
+  --glow-blue:     0 0 20px rgba(25, 118, 210, 0.3);
+  --glow-green:    0 0 20px rgba(0, 230, 118, 0.3);
+  --glow-red:      0 0 20px rgba(255, 23, 68, 0.4);
+  --glow-orange:   0 0 20px rgba(255, 145, 0, 0.3);
+
+  /* Spacing */
+  --sidebar-width: 220px;
+  --navbar-height: 58px;
+
+  /* Radii */
+  --radius-sm:  6px;
+  --radius-md:  10px;
+  --radius-lg:  14px;
+  --radius-xl:  20px;
+
+  /* Transitions */
+  --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Resets & Base ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size:   14px;
+  line-height: 1.6;
+  background:  var(--bg-body);
+  color:       var(--text-primary);
+  min-height:  100vh;
+  overflow-x:  hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+/* ── Typography ────────────────────────────────────────────── */
+h1, h2, h3, h4, h5, h6 { font-weight: 600; color: var(--text-bright); }
+.mono { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 12px; }
+.text-accent-blue   { color: var(--accent-blue-lt) !important; }
+.text-accent-green  { color: var(--accent-green) !important; }
+.text-accent-red    { color: var(--accent-red-lt) !important; }
+.text-accent-orange { color: var(--accent-orange) !important; }
+.text-accent-purple { color: var(--accent-purple) !important; }
+.text-accent-cyan   { color: var(--accent-cyan) !important; }
+.text-muted         { color: var(--text-muted) !important; }
+.text-secondary     { color: var(--text-secondary) !important; }
+
+/* ── Glass Card ────────────────────────────────────────────── */
+.glass-card {
+  background:    var(--glass-bg);
+  border:        1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:    var(--glass-shadow);
+  transition:    var(--transition);
+}
+.glass-card:hover {
+  border-color: var(--border-active);
+  box-shadow: var(--glass-shadow), var(--glow-blue);
+}
+
+/* ── Neon Badge ────────────────────────────────────────────── */
+.badge-neon {
+  display:        inline-flex;
+  align-items:    center;
+  gap:            5px;
+  padding:        3px 10px;
+  border-radius:  20px;
+  font-size:      11px;
+  font-weight:    600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.badge-neon.green  { background: rgba(0,230,118,0.12); color: var(--accent-green); border: 1px solid rgba(0,230,118,0.3); }
+.badge-neon.red    { background: rgba(255,23,68,0.12);  color: var(--accent-red-lt); border: 1px solid rgba(255,23,68,0.3); }
+.badge-neon.blue   { background: rgba(25,118,210,0.12); color: var(--accent-blue-lt); border: 1px solid rgba(25,118,210,0.3); }
+.badge-neon.orange { background: rgba(255,145,0,0.12);  color: var(--accent-orange); border: 1px solid rgba(255,145,0,0.3); }
+.badge-neon.purple { background: rgba(124,77,255,0.12); color: var(--accent-purple); border: 1px solid rgba(124,77,255,0.3); }
+.badge-neon.cyan   { background: rgba(0,188,212,0.12);  color: var(--accent-cyan); border: 1px solid rgba(0,188,212,0.3); }
+.badge-neon.grey   { background: rgba(120,144,156,0.12);color: var(--accent-grey); border: 1px solid rgba(120,144,156,0.3); }
+
+/* ── Pulse Dot ─────────────────────────────────────────────── */
+.pulse-dot {
+  display:       inline-block;
+  width:         8px;
+  height:        8px;
+  border-radius: 50%;
+}
+.pulse-dot.green  { background: var(--accent-green);  box-shadow: 0 0 0 0 rgba(0,230,118,0.4); animation: pulse-green 2s infinite; }
+.pulse-dot.red    { background: var(--accent-red);    box-shadow: 0 0 0 0 rgba(255,23,68,0.4);  animation: pulse-red 2s infinite; }
+.pulse-dot.orange { background: var(--accent-orange); box-shadow: 0 0 0 0 rgba(255,145,0,0.4); animation: pulse-orange 2s infinite; }
+.pulse-dot.grey   { background: var(--accent-grey); }
+
+/* ── Buttons ───────────────────────────────────────────────── */
+.btn-neon {
+  padding:        8px 18px;
+  border-radius:  var(--radius-md);
+  border:         1px solid transparent;
+  font-size:      13px;
+  font-weight:    600;
+  cursor:         pointer;
+  transition:     var(--transition);
+  display:        inline-flex;
+  align-items:    center;
+  gap:            6px;
+  text-decoration: none;
+}
+.btn-neon:hover { transform: translateY(-1px); }
+.btn-neon:active { transform: translateY(0); }
+
+.btn-neon.blue   { background: rgba(25,118,210,0.15); color: var(--accent-blue-lt); border-color: rgba(25,118,210,0.4); }
+.btn-neon.blue:hover { background: rgba(25,118,210,0.25); box-shadow: var(--glow-blue); }
+.btn-neon.green  { background: rgba(0,230,118,0.12); color: var(--accent-green); border-color: rgba(0,230,118,0.4); }
+.btn-neon.green:hover { background: rgba(0,230,118,0.2); box-shadow: var(--glow-green); }
+.btn-neon.red    { background: rgba(255,23,68,0.12);  color: var(--accent-red-lt); border-color: rgba(255,23,68,0.4); }
+.btn-neon.red:hover { background: rgba(255,23,68,0.22); box-shadow: var(--glow-red); }
+.btn-neon.orange { background: rgba(255,145,0,0.12);  color: var(--accent-orange); border-color: rgba(255,145,0,0.4); }
+.btn-neon.orange:hover { background: rgba(255,145,0,0.22); box-shadow: var(--glow-orange); }
+.btn-neon.ghost  { background: transparent; color: var(--text-secondary); border-color: var(--border-subtle); }
+.btn-neon.ghost:hover { background: var(--glass-bg); color: var(--text-primary); border-color: var(--glass-border); }
+
+/* ── Divider ────────────────────────────────────────────────── */
+.divider { height: 1px; background: var(--border-subtle); margin: 12px 0; }
+
+/* ── No-select utility ─────────────────────────────────────── */
+.no-select { user-select: none; -webkit-user-select: none; }

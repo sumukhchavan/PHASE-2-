@@ -12,10 +12,13 @@ Usage:
     result   = detector.predict(flow_features)
 """
 
-import numpy as np
-import joblib, os
+import os
 
-SAVED_MODEL = '../ml_model/saved_model/'
+import numpy as np
+import joblib
+
+BASE_DIR    = os.path.dirname(os.path.abspath(__file__))
+SAVED_MODEL = os.path.join(BASE_DIR, '..', 'ml_model', 'saved_model')
 
 
 class HybridDetector:

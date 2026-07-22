@@ -1,0 +1,224 @@
+/* ============================================================
+   mobile/static/css/responsive.css
+   Remote Mobile Controller — Mobile-First Responsive Layout
+   Breakpoints: 320px | 375px | 414px | 480px | 768px
+   ============================================================ */
+
+/* ── Base (320px and up) ──────────────────────────────────────── */
+
+/* Ensure all buttons meet 48×48px touch target minimum */
+.btn-control { min-height: 48px; }
+
+/* Single column layout for smallest screens */
+.btn-grid-2 {
+  grid-template-columns: 1fr 1fr;
+}
+.btn-grid-3 {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* Compact stat grid on tiny screens */
+.stats-grid {
+  grid-template-columns: 1fr 1fr;
+}
+.stat-value {
+  font-size: 1.1rem;
+}
+
+/* Form: stack on small screens */
+.form-row {
+  grid-template-columns: 1fr;
+}
+
+/* Smaller header on tiny screens */
+.project-title { font-size: 0.9rem; }
+.project-subtitle { display: none; }
+
+/* ── Small phone (375px and up — iPhone SE, standard) ─────────── */
+@media (min-width: 375px) {
+  .mobile-container {
+    padding: var(--space-md) var(--space-md);
+  }
+
+  .project-title { font-size: 1rem; }
+  .project-subtitle { display: block; }
+
+  .btn-control {
+    font-size: 0.875rem;
+    min-height: 52px;
+  }
+
+  .stat-value { font-size: 1.2rem; }
+
+  /* 3-column packet grid fits at 375px */
+  .btn-grid-3 {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+/* ── Medium phone (414px and up — iPhone Plus, Android std) ──── */
+@media (min-width: 414px) {
+  .mobile-container {
+    padding: var(--space-md) var(--space-lg);
+  }
+
+  .project-title { font-size: 1.05rem; }
+
+  .form-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stat-value { font-size: 1.25rem; }
+
+  .log-feed { max-height: 240px; }
+}
+
+/* ── Comfortable phone / small tablet (480px and up) ─────────── */
+@media (min-width: 480px) {
+  .mobile-container {
+    padding: var(--space-lg) var(--space-lg);
+  }
+
+  .btn-control {
+    font-size: 0.9rem;
+    padding: 16px var(--space-md);
+    min-height: 56px;
+  }
+
+  .stat-value { font-size: 1.35rem; }
+
+  .stats-grid {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .project-title { font-size: 1.1rem; }
+  .log-feed { max-height: 260px; }
+}
+
+/* ── Tablet (768px and up) ────────────────────────────────────── */
+@media (min-width: 768px) {
+  .mobile-container {
+    padding: var(--space-xl) var(--space-xl);
+    max-width: 520px;
+  }
+
+  .project-title { font-size: 1.15rem; }
+
+  .btn-control {
+    font-size: 0.95rem;
+    min-height: 56px;
+  }
+
+  .btn-grid-2 {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+  }
+  .btn-grid-3 {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: var(--space-md);
+  }
+
+  .stats-grid {
+    gap: var(--space-md);
+    padding: var(--space-lg);
+  }
+
+  .stat-value { font-size: 1.5rem; }
+
+  .log-feed { max-height: 300px; font-size: 0.7rem; }
+
+  .form-row { gap: var(--space-md); }
+}
+
+/* ── Landscape mode adjustments ───────────────────────────────── */
+@media (max-height: 600px) and (orientation: landscape) {
+  .page-header { padding: var(--space-sm) var(--space-md); }
+
+  .project-title { font-size: 0.9rem; }
+  .status-bar { display: none; }
+
+  .btn-control { min-height: 44px; padding: 10px var(--space-md); }
+
+  .stats-grid { grid-template-columns: repeat(4, 1fr); }
+
+  .log-feed { max-height: 140px; }
+
+  .mobile-footer { display: none; }
+
+  .mobile-container { padding-bottom: var(--space-lg); }
+}
+
+/* ── High-resolution / retina displays ───────────────────────── */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .glass-card { border-width: 0.5px; }
+}
+
+/* ── Dark mode preference (already dark, but reinforce) ───────── */
+@media (prefers-color-scheme: dark) {
+  /* Already using dark theme — nothing to override */
+}
+
+/* ── Reduced motion accessibility ────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .sim-state-banner.state-running { animation: none; }
+  .bg-glow-1, .bg-glow-2 { animation: none; }
+  .status-dot.pulse { animation: none; }
+}
+
+/* ── Print (hide everything not content) ──────────────────────── */
+@media print {
+  .page-header,
+  .mobile-footer,
+  .toast-container,
+  .connection-overlay,
+  .bg-grid,
+  .bg-glow { display: none !important; }
+  body { background: #fff; color: #000; }
+  .glass-card { border: 1px solid #ccc; background: #fff; }
+  .stat-value { color: #000; }
+}
+
+/* ── Safe area insets (iPhone X+ notch / home indicator) ─────── */
+@supports (padding: max(0px)) {
+  .mobile-footer {
+    padding-bottom: max(var(--space-sm), env(safe-area-inset-bottom));
+  }
+  .mobile-container {
+    padding-left: max(var(--space-md), env(safe-area-inset-left));
+    padding-right: max(var(--space-md), env(safe-area-inset-right));
+  }
+  .page-header {
+    padding-top: max(var(--space-md), env(safe-area-inset-top));
+  }
+}
+
+/* ── Touch-specific: enlarge hit areas ───────────────────────── */
+@media (pointer: coarse) {
+  .btn-control {
+    min-height: 52px;
+  }
+  .form-control {
+    min-height: 44px;
+    font-size: 16px; /* Prevents iOS zoom on focus */
+  }
+  select.form-control {
+    font-size: 16px;
+  }
+}
+
+/* ── Hover-capable devices: add hover states ─────────────────── */
+@media (hover: hover) {
+  .btn-control:hover:not(:disabled) {
+    cursor: pointer;
+  }
+  .glass-card:hover {
+    border-color: var(--color-border-bright);
+  }
+}

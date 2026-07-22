@@ -1,0 +1,610 @@
+/* ============================================================
+   glass.css v4 — Rich Dark Glassmorphism Design System
+   SDN DDoS Shield | Loaded LAST — overrides every base rule
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* ======================================================
+   1. DESIGN TOKEN OVERRIDES — dark palette
+   ====================================================== */
+:root {
+  /* Dark backgrounds */
+  --bg-body:       #05070f;
+  --bg-primary:    #080c18;
+  --bg-surface:    #0b0f1f;
+  --bg-card:       rgba(255, 255, 255, 0.06);
+  --bg-card-hover: rgba(255, 255, 255, 0.10);
+  --bg-sidebar:    rgba(5, 8, 20, 0.92);
+  --bg-navbar:     rgba(5, 8, 20, 0.80);
+
+  /* Accent colours — vivid on dark */
+  --accent-blue:    #0ea5e9;
+  --accent-blue-lt: #38bdf8;
+  --accent-cyan:    #06eaff;
+  --accent-green:   #00ffa3;
+  --accent-green-dk:#00c77a;
+  --accent-red:     #ff2d55;
+  --accent-red-lt:  #ff6b6b;
+  --accent-orange:  #ff9f0a;
+  --accent-purple:  #bf5af2;
+  --accent-yellow:  #ffd60a;
+  --accent-grey:    #8e9bb0;
+
+  /* Text — light on dark */
+  --text-primary:   #dceeff;
+  --text-secondary: #6b7fa0;
+  --text-muted:     #37486a;
+  --text-bright:    #ffffff;
+
+  /* Dark glass surfaces */
+  --glass-bg:     rgba(255, 255, 255, 0.06);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.30);
+
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-active: rgba(6, 234, 255, 0.50);
+
+  /* Glows */
+  --glow-blue:   0 0 28px rgba(14,165,233,0.55),  0 0 70px rgba(14,165,233,0.18);
+  --glow-green:  0 0 28px rgba(0,255,163,0.50),   0 0 70px rgba(0,255,163,0.15);
+  --glow-red:    0 0 28px rgba(255,45,85,0.60),   0 0 70px rgba(255,45,85,0.20);
+  --glow-orange: 0 0 28px rgba(255,159,10,0.50),  0 0 70px rgba(255,159,10,0.15);
+  --glow-cyan:   0 0 28px rgba(6,234,255,0.60),   0 0 70px rgba(6,234,255,0.20);
+  --glow-purple: 0 0 28px rgba(191,90,242,0.50),  0 0 70px rgba(191,90,242,0.16);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+
+  /* Snappy transitions */
+  --transition:      background-color 0.12s ease-out, color 0.12s ease-out,
+                     border-color 0.12s ease-out, box-shadow 0.15s ease-out,
+                     transform 0.10s ease-out;
+  --transition-slow: all 0.30s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* ======================================================
+   2. BODY — exact gradient specified by user
+   ====================================================== */
+html, body {
+  /* Exact user-specified background */
+  background:
+    radial-gradient(circle at 20% 20%, rgba(6,234,255,0.08), transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(191,90,242,0.08), transparent 45%),
+    linear-gradient(160deg, #05070f 0%, #0b0f1f 45%, #100f22 100%) !important;
+  background-attachment: fixed !important;
+  -webkit-font-smoothing: antialiased;
+  color: var(--text-primary) !important;
+  min-height: 100vh;
+}
+
+/* Subtle grid overlay — dark */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(6,234,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(6,234,255,0.03) 1px, transparent 1px);
+  background-size: 56px 56px;
+  pointer-events: none;
+}
+
+/* Kill any light ::after if carried over */
+body::after { display: none !important; }
+
+/* ======================================================
+   3. TYPOGRAPHY — light on dark
+   ====================================================== */
+body, p, span, div, td, th, li, a {
+  font-family: 'Inter', -apple-system, sans-serif;
+  color: var(--text-primary);
+}
+h1, h2, h3, h4, h5, h6,
+.brand-name,
+.panel-title,
+.stat-label,
+.sidebar-section-title {
+  font-family: 'Space Grotesk', 'Inter', sans-serif !important;
+  letter-spacing: -0.01em;
+  color: var(--text-bright) !important;
+}
+.mono, code, pre,
+.stat-value, #clock,
+.log-ts, .log-level,
+.cp-status-value,
+#ew-block-rate, #ew-avg-conf, #ew-pps,
+#ew-attack-type, #ew-updated-at {
+  font-family: 'JetBrains Mono', 'Courier New', monospace !important;
+}
+.text-muted, .stat-sub, .sidebar-version {
+  color: var(--text-muted) !important;
+}
+
+/* ======================================================
+   4. NAVBAR — dark frosted bar
+   ====================================================== */
+.dashboard-navbar {
+  background:    rgba(5, 8, 20, 0.80) !important;
+  border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+  backdrop-filter:         blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  box-shadow: 0 1px 0 rgba(6,234,255,0.07), 0 4px 32px rgba(0,0,0,0.50) !important;
+}
+
+.brand-icon {
+  background: linear-gradient(135deg, #06eaff, #bf5af2) !important;
+  box-shadow: 0 0 22px rgba(6,234,255,0.50) !important;
+}
+
+.brand-name {
+  font-family: 'Space Grotesk', sans-serif !important;
+  font-weight: 700 !important;
+  background: linear-gradient(90deg, #06eaff 0%, #b3f0ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none !important;
+}
+
+.navbar-stat {
+  background:    rgba(255,255,255,0.05) !important;
+  border:        1px solid rgba(255,255,255,0.08) !important;
+  backdrop-filter: blur(12px);
+  color:         var(--text-secondary) !important;
+}
+.navbar-stat span { color: var(--text-primary) !important; }
+
+/* ======================================================
+   5. SIDEBAR — dark glass
+   ====================================================== */
+.dashboard-sidebar {
+  background:    rgba(5, 8, 20, 0.88) !important;
+  border-right:  1px solid rgba(255,255,255,0.07) !important;
+  backdrop-filter:         blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+.sidebar-section-title {
+  font-family:    'Space Grotesk', sans-serif !important;
+  color:          rgba(6,234,255,0.45) !important;
+  letter-spacing: 1.6px !important;
+  text-transform: uppercase !important;
+}
+
+/* Snappy nav transitions — no jank */
+.sidebar-nav-item {
+  color:         var(--text-secondary) !important;
+  border-radius: 0 8px 8px 0 !important;
+  margin-right:  8px;
+  transition:
+    background-color  0.12s ease-out,
+    color             0.12s ease-out,
+    border-left-color 0.10s ease-out !important;
+}
+/* Disable heavy pseudo overlay that caused jank */
+.sidebar-nav-item::before { display: none !important; }
+
+.sidebar-nav-item:hover {
+  color:             #06eaff !important;
+  border-left-color: rgba(6,234,255,0.55) !important;
+  background:        rgba(6,234,255,0.06) !important;
+}
+.sidebar-nav-item.active {
+  color:             #06eaff !important;
+  border-left-color: #06eaff !important;
+  background:        rgba(6,234,255,0.09) !important;
+}
+
+.sidebar-divider {
+  background: linear-gradient(90deg, transparent, rgba(6,234,255,0.18), transparent) !important;
+  height: 1px !important;
+}
+.sidebar-version {
+  color:       rgba(6,234,255,0.28) !important;
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size:   9px !important;
+}
+
+/* ======================================================
+   6. MAIN CONTENT — dark glass panels
+   ====================================================== */
+.dashboard-main {
+  background: transparent !important;
+}
+
+.chart-panel,
+.topology-panel,
+.alert-panel,
+.log-panel {
+  background:    rgba(255, 255, 255, 0.06) !important;
+  border:        1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 16px !important;
+  backdrop-filter:         blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:    0 8px 32px rgba(0, 0, 0, 0.30) !important;
+  transition:
+    border-color 0.12s ease-out,
+    box-shadow   0.15s ease-out !important;
+}
+.chart-panel:hover,
+.topology-panel:hover {
+  border-color: rgba(6,234,255,0.28) !important;
+  box-shadow:   0 12px 48px rgba(0,0,0,0.45), 0 0 32px rgba(6,234,255,0.05) !important;
+}
+
+.panel-header {
+  border-bottom:  1px solid rgba(255,255,255,0.07) !important;
+  padding-bottom: 12px !important;
+  margin-bottom:  14px !important;
+}
+.panel-title {
+  font-family:    'Space Grotesk', sans-serif !important;
+  font-size:      12px !important;
+  font-weight:    700 !important;
+  color:          var(--text-primary) !important;
+  letter-spacing: 0.5px !important;
+  text-transform: uppercase !important;
+}
+
+/* ======================================================
+   7. STAT CARDS — dark glass with colour top borders
+   ====================================================== */
+.stat-card {
+  background:    rgba(255, 255, 255, 0.06) !important;
+  border:        1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 14px !important;
+  backdrop-filter:         blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:    0 8px 32px rgba(0,0,0,0.30) !important;
+  overflow: hidden;
+  position: relative;
+  transition:
+    border-color 0.12s ease-out,
+    box-shadow   0.15s ease-out,
+    transform    0.10s ease-out !important;
+}
+.stat-card:hover {
+  border-color: rgba(255,255,255,0.20) !important;
+  transform:    translateY(-2px) !important;
+  box-shadow:   0 14px 44px rgba(0,0,0,0.45) !important;
+}
+
+/* Colour top borders */
+.stat-card.blue   { border-top: 2px solid rgba(14,165,233,0.65)  !important; }
+.stat-card.green  { border-top: 2px solid rgba(0,255,163,0.60)   !important; }
+.stat-card.red    { border-top: 2px solid rgba(255,45,85,0.65)   !important; }
+.stat-card.orange { border-top: 2px solid rgba(255,159,10,0.60)  !important; }
+.stat-card.purple { border-top: 2px solid rgba(191,90,242,0.60)  !important; }
+.stat-card.cyan   { border-top: 2px solid rgba(6,234,255,0.65)   !important; }
+.stat-card.grey   { border-top: 2px solid rgba(142,155,176,0.45) !important; }
+
+/* Corner glow spots */
+.stat-card.blue::before   { content:''; position:absolute; top:0; right:0; width:60px; height:60px; background:radial-gradient(circle, rgba(14,165,233,0.14) 0%, transparent 70%); }
+.stat-card.green::before  { content:''; position:absolute; top:0; right:0; width:60px; height:60px; background:radial-gradient(circle, rgba(0,255,163,0.14) 0%, transparent 70%); }
+.stat-card.red::before    { content:''; position:absolute; top:0; right:0; width:60px; height:60px; background:radial-gradient(circle, rgba(255,45,85,0.14) 0%, transparent 70%); }
+.stat-card.orange::before { content:''; position:absolute; top:0; right:0; width:60px; height:60px; background:radial-gradient(circle, rgba(255,159,10,0.14) 0%, transparent 70%); }
+.stat-card.purple::before { content:''; position:absolute; top:0; right:0; width:60px; height:60px; background:radial-gradient(circle, rgba(191,90,242,0.14) 0%, transparent 70%); }
+.stat-card.cyan::before   { content:''; position:absolute; top:0; right:0; width:60px; height:60px; background:radial-gradient(circle, rgba(6,234,255,0.14) 0%, transparent 70%); }
+
+.stat-value {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size:   26px !important;
+  font-weight: 600 !important;
+  line-height: 1.1 !important;
+}
+.stat-label {
+  font-family:    'Space Grotesk', sans-serif !important;
+  font-size:      10px !important;
+  letter-spacing: 0.9px !important;
+  text-transform: uppercase !important;
+  color:          var(--text-muted) !important;
+}
+
+/* Stat value accent colours — vivid on dark */
+.stat-value.blue   { color: #38bdf8 !important; }
+.stat-value.green  { color: #00ffa3 !important; }
+.stat-value.red    { color: #ff6b6b !important; }
+.stat-value.orange { color: #ff9f0a !important; }
+.stat-value.purple { color: #bf5af2 !important; }
+.stat-value.cyan   { color: #06eaff !important; }
+
+/* ======================================================
+   8. TOPOLOGY
+   ====================================================== */
+.topology-panel {
+  border-top: 2px solid rgba(6,234,255,0.35) !important;
+}
+.topology-panel::before {
+  background: linear-gradient(90deg,
+    rgba(6,234,255,0.5),
+    rgba(191,90,242,0.5),
+    rgba(6,234,255,0.5)) !important;
+}
+#topology-canvas {
+  background: radial-gradient(ellipse at 50% 50%, #0a1830 0%, #030814 100%) !important;
+}
+
+/* ======================================================
+   9. BUTTONS — no backdrop-filter (avoids jank)
+   ====================================================== */
+.btn-neon {
+  font-family:     'Space Grotesk', sans-serif !important;
+  border-radius:   12px !important;
+  font-weight:     600 !important;
+  letter-spacing:  0.3px;
+  backdrop-filter: none !important;
+  position: relative;
+  overflow: hidden;
+  transition:
+    background-color 0.12s ease-out,
+    border-color     0.12s ease-out,
+    box-shadow       0.12s ease-out,
+    transform        0.10s ease-out !important;
+}
+.btn-neon::before { display: none !important; }
+.btn-neon:hover   { transform: translateY(-1px) !important; }
+.btn-neon:active  { transform: translateY(0)    !important; }
+
+.btn-neon.blue {
+  background:   rgba(14,165,233,0.13) !important;
+  color:        #38bdf8 !important;
+  border-color: rgba(14,165,233,0.45) !important;
+}
+.btn-neon.blue:hover   { background: rgba(14,165,233,0.24) !important; box-shadow: 0 0 24px rgba(14,165,233,0.45) !important; }
+
+.btn-neon.green {
+  background:   rgba(0,255,163,0.10) !important;
+  color:        #00ffa3 !important;
+  border-color: rgba(0,255,163,0.45) !important;
+}
+.btn-neon.green:hover  { background: rgba(0,255,163,0.20) !important; box-shadow: 0 0 24px rgba(0,255,163,0.42) !important; }
+
+.btn-neon.red {
+  background:   rgba(255,45,85,0.12) !important;
+  color:        #ff6b6b !important;
+  border-color: rgba(255,45,85,0.48) !important;
+}
+.btn-neon.red:hover    { background: rgba(255,45,85,0.24) !important; box-shadow: 0 0 24px rgba(255,45,85,0.50) !important; }
+
+.btn-neon.orange {
+  background:   rgba(255,159,10,0.11) !important;
+  color:        #ff9f0a !important;
+  border-color: rgba(255,159,10,0.44) !important;
+}
+.btn-neon.orange:hover { background: rgba(255,159,10,0.22) !important; box-shadow: 0 0 24px rgba(255,159,10,0.42) !important; }
+
+.btn-neon.ghost {
+  background:   rgba(255,255,255,0.05) !important;
+  color:        var(--text-secondary) !important;
+  border-color: rgba(255,255,255,0.12) !important;
+}
+.btn-neon.ghost:hover  { background: rgba(255,255,255,0.10) !important; border-color: rgba(6,234,255,0.35) !important; color: var(--text-primary) !important; }
+
+/* ======================================================
+   10. BADGES
+   ====================================================== */
+.badge-neon { border-radius: 20px !important; }
+.badge-neon.green  { background: rgba(0,255,163,0.10)   !important; color: #00ffa3 !important; border-color: rgba(0,255,163,0.35)  !important; }
+.badge-neon.red    { background: rgba(255,45,85,0.10)   !important; color: #ff6b6b !important; border-color: rgba(255,45,85,0.35)  !important; }
+.badge-neon.blue   { background: rgba(14,165,233,0.10)  !important; color: #38bdf8 !important; border-color: rgba(14,165,233,0.35) !important; }
+.badge-neon.orange { background: rgba(255,159,10,0.10)  !important; color: #ff9f0a !important; border-color: rgba(255,159,10,0.35) !important; }
+.badge-neon.purple { background: rgba(191,90,242,0.10)  !important; color: #bf5af2 !important; border-color: rgba(191,90,242,0.35) !important; }
+.badge-neon.cyan   { background: rgba(6,234,255,0.10)   !important; color: #06eaff !important; border-color: rgba(6,234,255,0.35)  !important; }
+.badge-neon.grey   { background: rgba(142,155,176,0.10) !important; color: #8e9bb0 !important; border-color: rgba(142,155,176,0.28)!important; }
+
+/* ======================================================
+   11. ALERTS & LOGS
+   ====================================================== */
+.alert-item {
+  background:        rgba(255,255,255,0.04) !important;
+  border-left-width: 3px !important;
+  border-radius:     7px !important;
+}
+.alert-item.DDOS_BLOCKED {
+  border-left-color: #ff2d55 !important;
+  background:        rgba(255,45,85,0.06) !important;
+}
+
+.log-item {
+  font-family:   'JetBrains Mono', monospace !important;
+  font-size:     11px !important;
+  border-bottom: 1px solid rgba(255,255,255,0.04) !important;
+  color:         var(--text-secondary) !important;
+}
+.log-item.ALERT   { color: #ff6b6b !important; }
+.log-item.SUCCESS { color: #00ffa3 !important; }
+.log-item.WARNING { color: #ff9f0a !important; }
+.log-item.INFO    { color: var(--text-muted) !important; }
+.log-ts    { color: var(--text-muted)   !important; }
+.log-level { color: #06eaff !important; font-weight: 700 !important; }
+
+/* ======================================================
+   12. FORM CONTROLS
+   ====================================================== */
+select, input[type=number], input[type=text] {
+  background:    rgba(5,10,24,0.85) !important;
+  border:        1px solid rgba(255,255,255,0.12) !important;
+  color:         var(--text-primary) !important;
+  border-radius: 8px !important;
+  font-family:   'JetBrains Mono', monospace !important;
+  font-size:     12px !important;
+  padding:       6px 10px !important;
+  transition:    border-color 0.12s ease-out, box-shadow 0.12s ease-out !important;
+}
+select:focus, input:focus {
+  outline:      none !important;
+  border-color: rgba(6,234,255,0.55) !important;
+  box-shadow:   0 0 0 3px rgba(6,234,255,0.10) !important;
+}
+select option { background: #080c18; color: #dceeff; }
+
+/* ======================================================
+   13. SCROLLBAR
+   ====================================================== */
+::-webkit-scrollbar       { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(6,234,255,0.20); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(6,234,255,0.40); }
+
+/* ======================================================
+   14. CLOCK
+   ====================================================== */
+#clock {
+  font-family:    'JetBrains Mono', monospace !important;
+  color:          #06eaff !important;
+  font-size:      12px !important;
+  letter-spacing: 1.5px !important;
+  text-shadow:    0 0 14px rgba(6,234,255,0.60) !important;
+}
+
+/* ======================================================
+   15. SECTION ACCENTS
+   ====================================================== */
+.xai-section { border-top: 2px solid rgba(191,90,242,0.30) !important; }
+#ew-panel    { border-top-color: rgba(6,234,255,0.28) !important; }
+
+/* ======================================================
+   16. GLASS CARD UTILITY
+   ====================================================== */
+.glass-card {
+  background:    rgba(255, 255, 255, 0.06) !important;
+  border:        1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 16px !important;
+  backdrop-filter:         blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:    0 8px 32px rgba(0, 0, 0, 0.30);
+  transition:    border-color 0.12s ease-out, box-shadow 0.15s ease-out !important;
+}
+.glass-card:hover {
+  border-color: rgba(255,255,255,0.20) !important;
+  box-shadow:   0 12px 48px rgba(0,0,0,0.45), 0 0 28px rgba(6,234,255,0.05) !important;
+}
+
+/* ======================================================
+   17. FADE-IN
+   ====================================================== */
+.chart-panel, .topology-panel, .stat-card,
+.alert-panel, .log-panel, .glass-card {
+  animation: glassFadeIn 0.40s ease both;
+}
+@keyframes glassFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ======================================================
+   18. DISCONNECT OVERLAY
+   ====================================================== */
+#disconnect-overlay {
+  background:      rgba(2,5,14,0.94) !important;
+  backdrop-filter: blur(24px) !important;
+}
+#disconnect-overlay h3 { color: #ff6b6b !important; }
+
+/* ======================================================
+   19. FOOTER
+   ====================================================== */
+footer, .dashboard-footer {
+  border-top:  1px solid rgba(255,255,255,0.07) !important;
+  background:  rgba(5,8,20,0.80) !important;
+  backdrop-filter: blur(14px);
+  color:       var(--text-secondary) !important;
+}
+
+/* ======================================================
+   20. CONTROL PLANE NODES
+   ====================================================== */
+.cp-node {
+  background:      rgba(255,255,255,0.06) !important;
+  border-color:    rgba(255,255,255,0.12) !important;
+  backdrop-filter: blur(14px) !important;
+  color:           var(--text-primary) !important;
+}
+.cp-node.cp-alert {
+  border-color: rgba(255,45,85,0.65)  !important;
+  background:   rgba(255,45,85,0.09)  !important;
+  box-shadow:   0 0 24px rgba(255,45,85,0.30) !important;
+}
+.cp-node.cp-active-ctrl {
+  border-color: rgba(191,90,242,0.65) !important;
+  background:   rgba(191,90,242,0.09) !important;
+  box-shadow:   0 0 24px rgba(191,90,242,0.30) !important;
+}
+.cp-node.cp-blocked {
+  border-color: rgba(255,159,10,0.65) !important;
+  background:   rgba(255,159,10,0.09) !important;
+}
+
+/* ======================================================
+   21. PREDICTION STATUS
+   ====================================================== */
+.prediction-status.normal { color: #00ffa3 !important; }
+.prediction-status.attack { color: #ff6b6b !important; text-shadow: 0 0 16px rgba(255,45,85,0.50) !important; }
+.confidence-bar-wrap      { background: rgba(255,255,255,0.07) !important; }
+
+/* ======================================================
+   22. PULSE DOTS
+   ====================================================== */
+.pulse-dot.green  { background: #00ffa3 !important; }
+.pulse-dot.red    { background: #ff2d55 !important; }
+.pulse-dot.orange { background: #ff9f0a !important; }
+
+/* ======================================================
+   23. MOBILE CONTROLLER TOKEN OVERRIDES — dark
+   ====================================================== */
+:root {
+  --color-bg-base:       #05070f;
+  --color-bg-surface:    #0b0f1f;
+  --color-bg-card:       rgba(255,255,255,0.06);
+  --color-bg-card-hover: rgba(255,255,255,0.10);
+  --color-border:        rgba(255,255,255,0.10);
+  --color-border-bright: rgba(6,234,255,0.45);
+
+  --color-primary:      #06eaff;
+  --color-primary-glow: rgba(6,234,255,0.45);
+  --color-success:      #00ffa3;
+  --color-success-glow: rgba(0,255,163,0.42);
+  --color-danger:       #ff2d55;
+  --color-danger-glow:  rgba(255,45,85,0.45);
+  --color-warning:      #ff9f0a;
+  --color-warning-glow: rgba(255,159,10,0.42);
+  --color-info:         #38bdf8;
+  --color-info-glow:    rgba(56,189,248,0.42);
+  --color-purple:       #bf5af2;
+  --color-purple-glow:  rgba(191,90,242,0.42);
+
+  --text-accent: #06eaff;
+
+  --gradient-primary: linear-gradient(135deg, #0369a1 0%, #06eaff 50%, #38bdf8 100%);
+  --gradient-danger:  linear-gradient(135deg, #9f1239 0%, #ff2d55 50%, #ff6b6b 100%);
+  --gradient-success: linear-gradient(135deg, #065f46 0%, #00ffa3 100%);
+  --gradient-purple:  linear-gradient(135deg, #4c1d95 0%, #bf5af2 100%);
+
+  --shadow-card:         0 8px 32px rgba(0,0,0,0.35), 0 1px 0 rgba(255,255,255,0.05) inset;
+  --shadow-glow-primary: 0 0 28px rgba(6,234,255,0.45);
+  --shadow-glow-danger:  0 0 28px rgba(255,45,85,0.45);
+  --blur-glass: blur(16px);
+  --blur-heavy: blur(28px);
+}
+
+/* Mobile bg-grid — dark */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(6,234,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(6,234,255,0.04) 1px, transparent 1px) !important;
+  background-size: 52px 52px !important;
+}
+.bg-glow-1 {
+  background: radial-gradient(circle, rgba(6,234,255,0.16) 0%, transparent 60%) !important;
+  opacity: 0.65 !important;
+  filter: blur(64px) !important;
+}
+.bg-glow-2 {
+  background: radial-gradient(circle, rgba(191,90,242,0.16) 0%, transparent 60%) !important;
+  opacity: 0.60 !important;
+  filter: blur(64px) !important;
+}

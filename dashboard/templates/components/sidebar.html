@@ -1,0 +1,63 @@
+<!-- templates/components/sidebar.html -->
+<aside class="dashboard-sidebar no-select" id="sidebar">
+
+  <div class="sidebar-section-title">Navigation</div>
+
+  <a class="sidebar-nav-item active" data-target="section-topology" href="#section-topology">
+    <span class="nav-icon">🗺</span> Topology
+  </a>
+  <a class="sidebar-nav-item" data-target="section-control-plane" href="#section-control-plane">
+    <span class="nav-icon">🧩</span> Control Plane
+  </a>
+  <a class="sidebar-nav-item" data-target="section-controls" href="#section-controls">
+    <span class="nav-icon">⚙</span> Controls
+  </a>
+  <a class="sidebar-nav-item" data-target="section-stats" href="#section-stats">
+    <span class="nav-icon">📊</span> Statistics
+  </a>
+  <a class="sidebar-nav-item" data-target="section-charts" href="#section-charts">
+    <span class="nav-icon">📈</span> Charts
+  </a>
+  <a class="sidebar-nav-item" data-target="section-perf" href="#section-perf">
+    <span class="nav-icon">🏆</span> Performance
+  </a>
+  <a class="sidebar-nav-item" data-target="section-prediction" href="#section-prediction">
+    <span class="nav-icon">🤖</span> Prediction
+  </a>
+  <a class="sidebar-nav-item" data-target="section-early-warning" href="#section-early-warning">
+    <span class="nav-icon">🚨</span> Early Warning
+    <span class="nav-badge" id="ew-nav-badge" style="display:none; background:#FF1744;">!</span>
+  </a>
+  <a class="sidebar-nav-item" data-target="section-xai" href="#section-xai">
+    <span class="nav-icon">🧠</span> AI Explain
+  </a>
+  <a class="sidebar-nav-item" data-target="section-alerts" href="#section-alerts">
+    <span class="nav-icon">🔔</span> Alerts
+    <span class="nav-badge" id="alert-badge" style="display:none;">0</span>
+  </a>
+  <a class="sidebar-nav-item" data-target="section-logs" href="#section-logs">
+    <span class="nav-icon">📋</span> Logs
+  </a>
+  <a class="sidebar-nav-item" data-target="section-system" href="#section-system">
+    <span class="nav-icon">🖥</span> System
+  </a>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-section-title">Quick Actions</div>
+
+  <a class="sidebar-nav-item" href="#" onclick="WS.emit('start_sim',{mode:'DEMO'}); return false;">
+    <span class="nav-icon">▶</span> Demo Mode
+  </a>
+  <a class="sidebar-nav-item" href="#" onclick="WS.emit('start_sim',{mode:'ATTACK'}); return false;">
+    <span class="nav-icon">💥</span> Attack Mode
+  </a>
+  <a class="sidebar-nav-item" href="/mobile" target="_blank">
+    <span class="nav-icon">📱</span> Mobile Remote
+  </a>
+
+  <div class="sidebar-bottom">
+    <div class="sidebar-version">v1.0.0 · SDN DDoS Shield</div>
+  </div>
+
+</aside>

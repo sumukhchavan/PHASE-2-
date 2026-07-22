@@ -1,0 +1,340 @@
+<!-- mobile/templates/components/control_panel.html -->
+<!-- All simulation, packet, and attack control buttons -->
+
+<!-- ── Simulation State Banner ──────────────────────────────────── -->
+<div id="sim-state-banner" class="sim-state-banner state-idle" role="status" aria-live="polite">
+  <span id="sim-state-icon" aria-hidden="true">⬜</span>
+  <span id="sim-state-text">IDLE — Ready</span>
+</div>
+
+<!-- ── DDoS Alert Banner ────────────────────────────────────────── -->
+<div id="alert-banner" class="alert-banner" role="alert" aria-live="assertive">
+  <span aria-hidden="true">🚨</span>
+  <span id="alert-msg" class="flex-grow-1">DDoS Attack Detected!</span>
+  <button id="btn-dismiss-alert" class="btn-close btn-close-white btn-sm ms-2"
+          aria-label="Dismiss alert" style="font-size:0.6rem;"></button>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!--  SECTION 1 — MAIN SIMULATION CONTROLS                         -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="section-gap">
+  <div class="glass-card">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(59,130,246,0.15);color:var(--color-primary);">
+        ⚙️
+      </div>
+      <span class="section-title">Simulation Controls</span>
+      <button id="btn-refresh" class="btn-control btn-reset ms-auto"
+              style="width:auto;padding:6px 12px;min-height:32px;font-size:0.7rem;"
+              aria-label="Refresh status">
+        <span class="btn-icon">🔄</span>
+        <span class="btn-label">Refresh</span>
+        <span class="btn-spinner" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <div class="section-body">
+      <!-- Start mode quick chips -->
+      <div class="subsection-label mb-2">
+        <span>Start Mode</span>
+      </div>
+      <div class="d-flex gap-1 flex-wrap mb-3">
+        <button class="mode-chip badge-pill badge-info" data-mode="SEND_10" style="cursor:pointer;font-size:0.6rem;padding:5px 10px;border:1px solid rgba(6,182,212,0.3);background:rgba(6,182,212,0.1);color:var(--color-info);border-radius:999px;">
+          10 pkts
+        </button>
+        <button class="mode-chip badge-pill active" data-mode="SEND_50" style="cursor:pointer;font-size:0.6rem;padding:5px 10px;background:rgba(59,130,246,0.25);border:1px solid rgba(59,130,246,0.6);color:var(--color-primary);border-radius:999px;">
+          50 pkts
+        </button>
+        <button class="mode-chip badge-pill badge-info" data-mode="SEND_100" style="cursor:pointer;font-size:0.6rem;padding:5px 10px;border:1px solid rgba(6,182,212,0.3);background:rgba(6,182,212,0.1);color:var(--color-info);border-radius:999px;">
+          100 pkts
+        </button>
+        <button class="mode-chip badge-pill badge-info" data-mode="CONTINUOUS" style="cursor:pointer;font-size:0.6rem;padding:5px 10px;border:1px solid rgba(6,182,212,0.3);background:rgba(6,182,212,0.1);color:var(--color-info);border-radius:999px;">
+          Continuous
+        </button>
+        <button class="mode-chip badge-pill badge-warning" data-mode="ATTACK" style="cursor:pointer;font-size:0.6rem;padding:5px 10px;border:1px solid rgba(245,158,11,0.3);background:rgba(245,158,11,0.1);color:var(--color-warning);border-radius:999px;">
+          Attack
+        </button>
+        <button class="mode-chip badge-pill badge-muted" data-mode="DEMO" style="cursor:pointer;font-size:0.6rem;padding:5px 10px;border:1px solid rgba(100,116,139,0.3);background:rgba(100,116,139,0.1);color:var(--text-secondary);border-radius:999px;">
+          Demo
+        </button>
+      </div>
+      <!-- Hidden select synced with chips -->
+      <select id="start-mode-select" class="visually-hidden" aria-hidden="true">
+        <option value="SEND_10">SEND_10</option>
+        <option value="SEND_50" selected>SEND_50</option>
+        <option value="SEND_100">SEND_100</option>
+        <option value="SEND_1000">SEND_1000</option>
+        <option value="CONTINUOUS">CONTINUOUS</option>
+        <option value="ATTACK">ATTACK</option>
+        <option value="DEMO">DEMO</option>
+      </select>
+
+      <!-- Primary control buttons: 2-column grid -->
+      <div class="btn-grid-2">
+        <button id="btn-start" class="btn-control btn-start" aria-label="Start simulation">
+          <span class="btn-icon" aria-hidden="true">▶</span>
+          <span class="btn-label">Start</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+
+        <button id="btn-stop" class="btn-control btn-stop" aria-label="Stop simulation">
+          <span class="btn-icon" aria-hidden="true">⏹</span>
+          <span class="btn-label">Stop</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+
+        <button id="btn-pause" class="btn-control btn-pause" aria-label="Pause simulation">
+          <span class="btn-icon" aria-hidden="true">⏸</span>
+          <span class="btn-label">Pause</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+
+        <button id="btn-resume" class="btn-control btn-resume" aria-label="Resume simulation">
+          <span class="btn-icon" aria-hidden="true">▶</span>
+          <span class="btn-label">Resume</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div class="mt-2">
+        <button id="btn-reset" class="btn-control btn-reset" aria-label="Reset simulation to IDLE">
+          <span class="btn-icon" aria-hidden="true">🔄</span>
+          <span class="btn-label">Reset to IDLE</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!--  SECTION 2 — PACKET INJECTION CONTROLS                        -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="section-gap">
+  <div class="glass-card">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(59,130,246,0.15);color:var(--color-primary);">
+        📦
+      </div>
+      <span class="section-title">Inject Packets</span>
+    </div>
+
+    <div class="section-body">
+      <p class="text-muted" style="font-size:0.7rem;margin-bottom:var(--space-sm);">
+        Inject normal traffic packets into the simulation queue.
+      </p>
+
+      <!-- 3-column grid for packet buttons -->
+      <div class="btn-grid-3">
+        <button id="btn-pkt-10" class="btn-control btn-packet" aria-label="Send 10 packets">
+          <span class="btn-icon" aria-hidden="true">📦</span>
+          <span class="btn-label">
+            10
+            <small class="d-block" style="font-size:0.55rem;opacity:0.7;margin-top:1px;">packets</small>
+          </span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+
+        <button id="btn-pkt-50" class="btn-control btn-packet" aria-label="Send 50 packets">
+          <span class="btn-icon" aria-hidden="true">📦</span>
+          <span class="btn-label">
+            50
+            <small class="d-block" style="font-size:0.55rem;opacity:0.7;margin-top:1px;">packets</small>
+          </span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+
+        <button id="btn-pkt-100" class="btn-control btn-packet" aria-label="Send 100 packets">
+          <span class="btn-icon" aria-hidden="true">📦</span>
+          <span class="btn-label">
+            100
+            <small class="d-block" style="font-size:0.55rem;opacity:0.7;margin-top:1px;">packets</small>
+          </span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+
+        <button id="btn-pkt-500" class="btn-control btn-packet" aria-label="Send 500 packets">
+          <span class="btn-icon" aria-hidden="true">📦</span>
+          <span class="btn-label">
+            500
+            <small class="d-block" style="font-size:0.55rem;opacity:0.7;margin-top:1px;">packets</small>
+          </span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+
+        <button id="btn-pkt-1000" class="btn-control btn-packet" aria-label="Send 1000 packets">
+          <span class="btn-icon" aria-hidden="true">📦</span>
+          <span class="btn-label">
+            1000
+            <small class="d-block" style="font-size:0.55rem;opacity:0.7;margin-top:1px;">packets</small>
+          </span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!--  SECTION 3 — ATTACK CONTROLS                                  -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="section-gap">
+  <div class="glass-card" style="border-color:rgba(239,68,68,0.2);">
+    <div class="section-header" style="border-color:rgba(239,68,68,0.15);">
+      <div class="section-icon" style="background:rgba(239,68,68,0.15);color:var(--color-danger);">
+        🚨
+      </div>
+      <span class="section-title" style="color:var(--color-danger);">Attack Controls</span>
+    </div>
+
+    <div class="section-body">
+      <p class="text-muted" style="font-size:0.7rem;margin-bottom:var(--space-sm);">
+        Trigger DDoS attack packets to test the detection system. Each triggers 50 attack packets.
+      </p>
+
+      <!-- Attack buttons: 2-column grid -->
+      <div class="btn-grid-2">
+        <button id="btn-ddos" class="btn-control btn-attack" aria-label="Trigger general DDoS attack">
+          <span class="btn-icon" aria-hidden="true">🚨</span>
+          <span class="btn-label">
+            DDoS
+            <small class="d-block" style="font-size:0.55rem;opacity:0.7;margin-top:1px;">SYN Flood</small>
+          </span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+
+        <button id="btn-syn" class="btn-control btn-attack" aria-label="Trigger SYN flood attack">
+          <span class="btn-icon" aria-hidden="true">🌊</span>
+          <span class="btn-label">
+            SYN Flood
+            <small class="d-block" style="font-size:0.55rem;opacity:0.7;margin-top:1px;">TCP SYN</small>
+          </span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+
+        <button id="btn-udp" class="btn-control btn-attack" aria-label="Trigger UDP flood attack">
+          <span class="btn-icon" aria-hidden="true">💧</span>
+          <span class="btn-label">
+            UDP Flood
+            <small class="d-block" style="font-size:0.55rem;opacity:0.7;margin-top:1px;">UDP Burst</small>
+          </span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+
+        <button id="btn-icmp" class="btn-control btn-attack" aria-label="Trigger ICMP flood attack">
+          <span class="btn-icon" aria-hidden="true">🏓</span>
+          <span class="btn-label">
+            ICMP Flood
+            <small class="d-block" style="font-size:0.55rem;opacity:0.7;margin-top:1px;">Ping Flood</small>
+          </span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <!-- Stop Attack full-width -->
+      <div class="mt-2">
+        <button id="btn-stop-attack" class="btn-control btn-stop-attack" aria-label="Stop attack — pause simulation">
+          <span class="btn-icon" aria-hidden="true">🛑</span>
+          <span class="btn-label">Stop Attack (Pause Simulation)</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!--  SECTION 4 — CUSTOM SIMULATION CONFIGURATION                  -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="section-gap">
+  <div class="glass-card">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(139,92,246,0.15);color:var(--color-purple);">
+        🎛️
+      </div>
+      <span class="section-title">Custom Configuration</span>
+    </div>
+
+    <div class="section-body">
+      <form id="custom-sim-form" onsubmit="return false;" autocomplete="off">
+
+        <!-- Row 1: Count + Mode -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="custom-count">Packet Count</label>
+            <input
+              type="number"
+              id="custom-count"
+              class="form-control"
+              value="10"
+              min="1"
+              max="100"
+              inputmode="numeric"
+              aria-label="Number of packets to send (1-100)"
+            >
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="custom-mode">Sim Mode</label>
+            <select id="custom-mode" class="form-control" aria-label="Simulation mode">
+              <option value="SEND_10">SEND_10</option>
+              <option value="SEND_50" selected>SEND_50</option>
+              <option value="SEND_100">SEND_100</option>
+              <option value="CONTINUOUS">CONTINUOUS</option>
+              <option value="ATTACK">ATTACK</option>
+              <option value="DEMO">DEMO</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 2: Source + Destination -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="custom-source">Source Host</label>
+            <select id="custom-source" class="form-control" aria-label="Source node">
+              <option value="host_a" selected>host_a</option>
+              <option value="host_b">host_b</option>
+              <option value="host_c">host_c</option>
+              <option value="attacker">attacker</option>
+              <option value="external">external</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="custom-destination">Destination</label>
+            <select id="custom-destination" class="form-control" aria-label="Destination node">
+              <option value="server" selected>server</option>
+              <option value="host_a">host_a</option>
+              <option value="host_b">host_b</option>
+              <option value="host_c">host_c</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Packet Type (full width) -->
+        <div class="form-group">
+          <label class="form-label" for="custom-packet-type">Packet Type</label>
+          <select id="custom-packet-type" class="form-control" aria-label="Packet type">
+            <option value="NORMAL" selected>NORMAL — Regular traffic</option>
+            <option value="SYN_FLOOD">SYN_FLOOD — TCP SYN attack</option>
+            <option value="UDP_FLOOD">UDP_FLOOD — UDP burst attack</option>
+            <option value="ICMP_FLOOD">ICMP_FLOOD — Ping flood attack</option>
+            <option value="ARP">ARP — ARP packet</option>
+          </select>
+        </div>
+
+        <!-- Send button -->
+        <button id="btn-custom-send" type="button" class="btn-control btn-resume w-100 mt-2"
+                aria-label="Send custom packets">
+          <span class="btn-icon" aria-hidden="true">🚀</span>
+          <span class="btn-label">Send Custom Packets</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+
+      </form>
+    </div>
+  </div>
+</div>

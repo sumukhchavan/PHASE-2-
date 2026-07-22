@@ -1,0 +1,194 @@
+<!-- mobile/templates/components/status_panel.html -->
+<!-- Live statistics, prediction result, and log feed -->
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!--  SECTION 5 — LIVE STATISTICS                                  -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="section-gap">
+  <div class="glass-card">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(16,185,129,0.15);color:var(--color-success);">
+        📊
+      </div>
+      <span class="section-title">Live Statistics</span>
+      <span class="badge-pill badge-success ms-auto" style="font-size:0.55rem;">
+        <span class="status-dot pulse" style="width:5px;height:5px;background:var(--color-success);" aria-hidden="true"></span>
+        Live
+      </span>
+    </div>
+
+    <div class="stats-grid" role="group" aria-label="Packet statistics">
+
+      <!-- Packets Created -->
+      <div class="stat-cell">
+        <div class="stat-label">
+          <span class="stat-icon" aria-hidden="true">📤</span>
+          Created
+        </div>
+        <div class="stat-value color-blue" id="stat-created" aria-live="polite">0</div>
+      </div>
+
+      <!-- Packets Delivered -->
+      <div class="stat-cell">
+        <div class="stat-label">
+          <span class="stat-icon" aria-hidden="true">✅</span>
+          Delivered
+        </div>
+        <div class="stat-value color-green" id="stat-delivered" aria-live="polite">0</div>
+      </div>
+
+      <!-- Packets Blocked -->
+      <div class="stat-cell">
+        <div class="stat-label">
+          <span class="stat-icon" aria-hidden="true">🚫</span>
+          Blocked
+        </div>
+        <div class="stat-value color-red" id="stat-blocked" aria-live="polite">0</div>
+      </div>
+
+      <!-- Packets Dropped -->
+      <div class="stat-cell">
+        <div class="stat-label">
+          <span class="stat-icon" aria-hidden="true">🗑️</span>
+          Dropped
+        </div>
+        <div class="stat-value color-yellow" id="stat-dropped" aria-live="polite">0</div>
+      </div>
+
+      <!-- In Flight -->
+      <div class="stat-cell">
+        <div class="stat-label">
+          <span class="stat-icon" aria-hidden="true">✈️</span>
+          In Flight
+        </div>
+        <div class="stat-value color-purple" id="stat-in-flight" aria-live="polite">0</div>
+      </div>
+
+      <!-- Waiting in Queue -->
+      <div class="stat-cell">
+        <div class="stat-label">
+          <span class="stat-icon" aria-hidden="true">⏳</span>
+          Waiting
+        </div>
+        <div class="stat-value" id="stat-waiting" aria-live="polite">0</div>
+      </div>
+
+      <!-- Packets/sec with rate bar — full width -->
+      <div class="stat-cell stat-full">
+        <div class="stat-label">
+          <span class="stat-icon" aria-hidden="true">⚡</span>
+          Packet Rate
+        </div>
+        <div class="stat-value color-blue" id="stat-pps" aria-live="polite">0.0 p/s</div>
+        <div class="rate-bar-wrap" aria-hidden="true">
+          <div class="rate-bar" id="rate-bar-pps"></div>
+        </div>
+      </div>
+
+      <!-- Throughput -->
+      <div class="stat-cell">
+        <div class="stat-label">
+          <span class="stat-icon" aria-hidden="true">📶</span>
+          Throughput
+        </div>
+        <div class="stat-value" id="stat-bps" aria-live="polite">0 B/s</div>
+      </div>
+
+      <!-- Uptime -->
+      <div class="stat-cell">
+        <div class="stat-label">
+          <span class="stat-icon" aria-hidden="true">⏱️</span>
+          Uptime
+        </div>
+        <div class="stat-value" id="stat-uptime" aria-live="polite">0s</div>
+      </div>
+
+      <!-- Queue size — full width -->
+      <div class="stat-cell stat-full">
+        <div class="stat-label">
+          <span class="stat-icon" aria-hidden="true">🗂️</span>
+          Queue (used / capacity)
+        </div>
+        <div class="stat-value" id="stat-queue" aria-live="polite">0 / 500</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!--  SECTION 6 — PREDICTION RESULT                                -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="section-gap">
+  <div class="glass-card">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(139,92,246,0.15);color:var(--color-purple);">
+        🧠
+      </div>
+      <span class="section-title">ML Prediction</span>
+      <span class="badge-pill badge-info ms-auto" style="font-size:0.55rem;">
+        Hybrid SVM-RF
+      </span>
+    </div>
+
+    <div class="section-body">
+      <div id="pred-card" class="prediction-card" role="status" aria-live="polite">
+        <div id="pred-icon" class="prediction-icon" aria-hidden="true">❔</div>
+        <div>
+          <div id="pred-label" class="prediction-label" style="color:var(--text-secondary);">
+            No Prediction Yet
+          </div>
+          <div id="pred-confidence" class="prediction-confidence">
+            Awaiting traffic data...
+          </div>
+        </div>
+      </div>
+
+      <!-- Prediction hint -->
+      <p class="text-muted mt-2" style="font-size:0.65rem;line-height:1.5;">
+        The Hybrid SVM-RF model classifies each packet passing through the SDN controller.
+        Send attack packets to trigger detection.
+      </p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!--  SECTION 7 — LIVE EVENT LOG                                   -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="section-gap">
+  <div class="glass-card">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(6,182,212,0.15);color:var(--color-info);">
+        📋
+      </div>
+      <span class="section-title">Live Event Log</span>
+      <button id="btn-clear-log"
+              class="btn-control btn-reset ms-auto"
+              style="width:auto;padding:5px 10px;min-height:28px;font-size:0.65rem;"
+              aria-label="Clear log">
+        <span class="btn-icon" style="font-size:0.75rem;" aria-hidden="true">🗑️</span>
+        <span class="btn-label">Clear</span>
+        <span class="btn-spinner" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <!-- Log Feed — newest entries prepended at top -->
+    <div id="log-feed"
+         class="log-feed"
+         role="log"
+         aria-live="polite"
+         aria-label="Simulation event log"
+         aria-atomic="false">
+      <!-- Log entries injected by status.js -->
+      <div class="log-entry">
+        <span class="log-time">--:--:--</span>
+        <span class="log-level INFO">INFO</span>
+        <span class="log-msg">Waiting for connection...</span>
+      </div>
+    </div>
+  </div>
+</div>

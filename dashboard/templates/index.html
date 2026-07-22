@@ -1,0 +1,740 @@
+{% extends 'base.html' %}
+{% block title %}SDN DDoS Shield — Dashboard{% endblock %}
+
+{% block scripts_extra %}
+<script>
+  // Inject server-side topology into JS scope (no extra HTTP round-trip)
+  window.__INITIAL_TOPOLOGY__ = {{ topology | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/earlywarning.js') }}"></script>
+<script src="{{ url_for('static', filename='js/perf.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+
+<!-- ══════════════════════════════════════════════════════════════
+     CONTROL BAR
+══════════════════════════════════════════════════════════════ -->
+<div class="control-bar" id="section-controls">
+
+  <select class="mode-select" id="mode-select" title="Simulation mode">
+    <option value="SEND_10">Send 10 Packets</option>
+    <option value="SEND_50" selected>Send 50 Packets</option>
+    <option value="SEND_100">Send 100 Packets</option>
+    <option value="SEND_1000">Send 1000 Packets</option>
+    <option value="CONTINUOUS">Continuous</option>
+    <option value="DEMO">Demo Mode</option>
+  </select>
+
+  <button class="btn-neon green" id="btn-start"  title="Start simulation">▶ Start</button>
+  <button class="btn-neon red"   id="btn-stop"   title="Stop simulation" disabled>■ Stop</button>
+  <button class="btn-neon orange" id="btn-pause"  title="Pause" disabled>⏸ Pause</button>
+  <button class="btn-neon blue"  id="btn-resume" title="Resume" disabled>⏵ Resume</button>
+  <button class="btn-neon red"   id="btn-attack" title="Launch attack simulation">💥 Attack</button>
+  <button class="btn-neon ghost" id="btn-reset"  title="Reset simulation">↺ Reset</button>
+
+  <div style="margin-left:auto; display:flex; align-items:center; gap:8px;">
+    <input type="number" id="trigger-count" value="10" min="1" max="100"
+           style="width:60px; background:var(--bg-surface); border:1px solid var(--border-subtle);
+                  color:var(--text-primary); border-radius:6px; padding:5px 8px; font-size:12px;">
+    <select class="mode-select" id="trigger-type" style="width:110px;">
+      <option value="NORMAL">Normal</option>
+      <option value="SYN_FLOOD">SYN Flood</option>
+      <option value="UDP_FLOOD">UDP Flood</option>
+      <option value="ICMP_FLOOD">ICMP Flood</option>
+    </select>
+    <button class="btn-neon blue" id="btn-trigger" title="Manually trigger packets">⚡ Trigger</button>
+  </div>
+
+  <div style="display:flex; align-items:center; gap:8px;">
+    <span class="badge-neon grey" id="sim-state-badge">IDLE</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     DATA PLANE — topology (existing canvas, just labelled)
+══════════════════════════════════════════════════════════════ -->
+<div class="topology-panel" id="section-topology">
+  <div class="panel-header">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div class="panel-title"><span class="icon">🗺</span> Network Topology — Live Packet Movement</div>
+      <span class="cp-plane-badge dp-badge">DATA PLANE</span>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center; font-size:11px; color:var(--text-muted);">
+      <span>🔵 Normal</span>
+      <span>🔴 Attack</span>
+      <span>🟠 Blocked</span>
+      <span>🟢 Delivered</span>
+      <span>⚫ Dropped</span>
+    </div>
+  </div>
+  <canvas id="topology-canvas" role="img" aria-label="SDN Network Topology"></canvas>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     CONTROL PLANE — SDN intelligence pipeline
+══════════════════════════════════════════════════════════════ -->
+<section id="section-control-plane" style="margin-bottom:14px;">
+  <div class="chart-panel cp-panel" style="padding:16px 20px;">
+
+    <!-- Header -->
+    <div class="panel-header" style="margin-bottom:16px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="panel-title"><span class="icon">🧩</span> SDN Control Plane — Intelligence Pipeline</div>
+        <span class="cp-plane-badge cp-badge">CONTROL PLANE</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span style="font-size:11px; color:var(--text-muted);">Detection:</span>
+        <span id="cp-detection-status" class="badge-neon grey" style="font-size:11px; padding:2px 10px;">Idle</span>
+        <span style="font-size:11px; color:var(--text-muted);">Controller:</span>
+        <span id="cp-controller-status" class="badge-neon green" style="font-size:11px; padding:2px 10px;">● Active</span>
+      </div>
+    </div>
+
+    <!-- Pipeline diagram -->
+    <div class="cp-pipeline">
+
+      <!-- ① ML Detector -->
+      <div class="cp-node" id="cp-node-ml">
+        <div class="cp-node-icon" id="cp-ml-icon">🤖</div>
+        <div class="cp-node-title">ML Detector</div>
+        <div class="cp-node-sub">Hybrid SVM-RF</div>
+        <div class="cp-node-status" id="cp-ml-status">Monitoring</div>
+      </div>
+
+      <!-- Arrow: ML → Controller -->
+      <div class="cp-arrow-wrap" id="cp-arrow-ml-ctrl">
+        <div class="cp-arrow-line"></div>
+        <div class="cp-arrow-dot" id="cp-dot-alert"></div>
+        <div class="cp-arrow-label" id="cp-arrow-ml-label">⚡ Alert</div>
+      </div>
+
+      <!-- ② SDN Controller -->
+      <div class="cp-node" id="cp-node-ctrl">
+        <div class="cp-node-icon" id="cp-ctrl-icon">🎛</div>
+        <div class="cp-node-title">SDN Controller</div>
+        <div class="cp-node-sub">Ryu OpenFlow</div>
+        <div class="cp-node-status" id="cp-ctrl-status">Ready</div>
+      </div>
+
+      <!-- Arrow: Controller → Switch -->
+      <div class="cp-arrow-wrap" id="cp-arrow-ctrl-sw">
+        <div class="cp-arrow-line"></div>
+        <div class="cp-arrow-dot" id="cp-dot-rule"></div>
+        <div class="cp-arrow-label" id="cp-arrow-ctrl-label">📋 Flow Rule</div>
+      </div>
+
+      <!-- ③ Flow Rule Manager -->
+      <div class="cp-node" id="cp-node-flow">
+        <div class="cp-node-icon" id="cp-flow-icon">🔒</div>
+        <div class="cp-node-title">Flow Rule Manager</div>
+        <div class="cp-node-sub">OpenFlow Table</div>
+        <div class="cp-node-status" id="cp-flow-status">Standby</div>
+      </div>
+
+    </div><!-- /cp-pipeline -->
+
+    <!-- Status bar -->
+    <div class="cp-status-bar">
+      <div class="cp-status-item">
+        <span class="cp-status-label">Last Attack Type</span>
+        <span class="cp-status-value" id="cp-last-attack-type">—</span>
+      </div>
+      <div class="cp-status-item">
+        <span class="cp-status-label">Confidence</span>
+        <span class="cp-status-value" id="cp-last-confidence">—</span>
+      </div>
+      <div class="cp-status-item">
+        <span class="cp-status-label">Flow Rule</span>
+        <span class="cp-status-value" id="cp-flow-rule-text">—</span>
+      </div>
+      <div class="cp-status-item">
+        <span class="cp-status-label">Blocked From</span>
+        <span class="cp-status-value" id="cp-blocked-from">—</span>
+      </div>
+      <div class="cp-status-item">
+        <span class="cp-status-label">Mitigation</span>
+        <span class="cp-status-value" id="cp-mitigation-result" style="color:#43A047;">—</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     STATISTICS
+══════════════════════════════════════════════════════════════ -->
+<section id="section-stats">
+  <div class="stats-grid">
+
+    <div class="stat-card blue">
+      <span class="stat-icon">📦</span>
+      <div class="stat-label">Packets Created</div>
+      <div class="stat-value blue" id="stat-created">0</div>
+    </div>
+
+    <div class="stat-card green">
+      <span class="stat-icon">✅</span>
+      <div class="stat-label">Delivered</div>
+      <div class="stat-value green" id="stat-delivered">0</div>
+    </div>
+
+    <div class="stat-card orange">
+      <span class="stat-icon">🚫</span>
+      <div class="stat-label">Blocked</div>
+      <div class="stat-value orange" id="stat-blocked">0</div>
+    </div>
+
+    <div class="stat-card grey">
+      <span class="stat-icon">🗑</span>
+      <div class="stat-label">Dropped</div>
+      <div class="stat-value" id="stat-dropped">0</div>
+    </div>
+
+    <div class="stat-card purple">
+      <span class="stat-icon">✈</span>
+      <div class="stat-label">In Flight</div>
+      <div class="stat-value purple" id="stat-inflight">0</div>
+    </div>
+
+    <div class="stat-card cyan">
+      <span class="stat-icon">⏳</span>
+      <div class="stat-label">Waiting</div>
+      <div class="stat-value cyan" id="stat-waiting">0</div>
+    </div>
+
+    <div class="stat-card blue">
+      <span class="stat-icon">⚡</span>
+      <div class="stat-label">Packets / sec</div>
+      <div class="stat-value blue" id="stat-pps">0 pps</div>
+    </div>
+
+    <div class="stat-card cyan">
+      <span class="stat-icon">📡</span>
+      <div class="stat-label">Bytes / sec</div>
+      <div class="stat-value cyan" id="stat-bps">0 B/s</div>
+    </div>
+
+    <div class="stat-card green">
+      <span class="stat-icon">⏱</span>
+      <div class="stat-label">Avg Delay</div>
+      <div class="stat-value green" id="stat-delay">0 ms</div>
+    </div>
+
+    <div class="stat-card purple">
+      <span class="stat-icon">🕒</span>
+      <div class="stat-label">Uptime</div>
+      <div class="stat-value purple" id="stat-uptime">0s</div>
+      <div class="stat-sub" id="stat-total-bytes">0 B total</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     ATTACK TYPE CLASSIFICATION
+══════════════════════════════════════════════════════════════ -->
+<section id="section-attack-types" style="margin-bottom:14px;">
+  <div class="chart-panel" style="padding:16px 20px;">
+    <div class="panel-header" style="margin-bottom:14px;">
+      <div class="panel-title"><span class="icon">🎯</span> Attack Type Classification</div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span style="font-size:11px; color:var(--text-muted);">Dominant Threat:</span>
+        <span id="atk-dominant-badge" class="badge-neon grey" style="font-size:11px; padding:2px 12px;">—</span>
+        <span style="font-size:11px; color:var(--text-muted); margin-left:8px;">Last:</span>
+        <span id="atk-last-type" style="font-size:11px; color:var(--text-primary); font-family:var(--font-mono,'JetBrains Mono',monospace);">—</span>
+      </div>
+    </div>
+
+    <!-- Type rows -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:10px;">
+
+      <!-- NORMAL -->
+      <div class="atk-type-row" id="atk-row-NORMAL">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:#43A047;">
+            <span style="width:8px; height:8px; border-radius:50%; background:#43A047; display:inline-block;"></span>
+            NORMAL
+          </span>
+          <span style="display:flex; gap:10px; align-items:center;">
+            <span id="atk-count-NORMAL" style="font-size:13px; font-weight:700; color:var(--text-primary);">0</span>
+            <span id="atk-pct-NORMAL" style="font-size:10px; color:var(--text-muted); min-width:36px; text-align:right;">0%</span>
+          </span>
+        </div>
+        <div style="background:rgba(255,255,255,0.06); border-radius:3px; height:5px; overflow:hidden;">
+          <div id="atk-bar-NORMAL" style="height:100%; width:0%; background:#43A047; border-radius:3px; transition:width .4s ease;"></div>
+        </div>
+      </div>
+
+      <!-- SYN_FLOOD -->
+      <div class="atk-type-row" id="atk-row-SYN_FLOOD">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:#FF1744;">
+            <span style="width:8px; height:8px; border-radius:50%; background:#FF1744; display:inline-block;"></span>
+            SYN FLOOD
+          </span>
+          <span style="display:flex; gap:10px; align-items:center;">
+            <span id="atk-count-SYN_FLOOD" style="font-size:13px; font-weight:700; color:var(--text-primary);">0</span>
+            <span id="atk-pct-SYN_FLOOD" style="font-size:10px; color:var(--text-muted); min-width:36px; text-align:right;">0%</span>
+          </span>
+        </div>
+        <div style="background:rgba(255,255,255,0.06); border-radius:3px; height:5px; overflow:hidden;">
+          <div id="atk-bar-SYN_FLOOD" style="height:100%; width:0%; background:#FF1744; border-radius:3px; transition:width .4s ease;"></div>
+        </div>
+      </div>
+
+      <!-- UDP_FLOOD -->
+      <div class="atk-type-row" id="atk-row-UDP_FLOOD">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:#FF6D00;">
+            <span style="width:8px; height:8px; border-radius:50%; background:#FF6D00; display:inline-block;"></span>
+            UDP FLOOD
+          </span>
+          <span style="display:flex; gap:10px; align-items:center;">
+            <span id="atk-count-UDP_FLOOD" style="font-size:13px; font-weight:700; color:var(--text-primary);">0</span>
+            <span id="atk-pct-UDP_FLOOD" style="font-size:10px; color:var(--text-muted); min-width:36px; text-align:right;">0%</span>
+          </span>
+        </div>
+        <div style="background:rgba(255,255,255,0.06); border-radius:3px; height:5px; overflow:hidden;">
+          <div id="atk-bar-UDP_FLOOD" style="height:100%; width:0%; background:#FF6D00; border-radius:3px; transition:width .4s ease;"></div>
+        </div>
+      </div>
+
+      <!-- ICMP_FLOOD -->
+      <div class="atk-type-row" id="atk-row-ICMP_FLOOD">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:#AA00FF;">
+            <span style="width:8px; height:8px; border-radius:50%; background:#AA00FF; display:inline-block;"></span>
+            ICMP FLOOD
+          </span>
+          <span style="display:flex; gap:10px; align-items:center;">
+            <span id="atk-count-ICMP_FLOOD" style="font-size:13px; font-weight:700; color:var(--text-primary);">0</span>
+            <span id="atk-pct-ICMP_FLOOD" style="font-size:10px; color:var(--text-muted); min-width:36px; text-align:right;">0%</span>
+          </span>
+        </div>
+        <div style="background:rgba(255,255,255,0.06); border-radius:3px; height:5px; overflow:hidden;">
+          <div id="atk-bar-ICMP_FLOOD" style="height:100%; width:0%; background:#AA00FF; border-radius:3px; transition:width .4s ease;"></div>
+        </div>
+      </div>
+
+      <!-- ARP -->
+      <div class="atk-type-row" id="atk-row-ARP">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:#00B0FF;">
+            <span style="width:8px; height:8px; border-radius:50%; background:#00B0FF; display:inline-block;"></span>
+            ARP SPOOF
+          </span>
+          <span style="display:flex; gap:10px; align-items:center;">
+            <span id="atk-count-ARP" style="font-size:13px; font-weight:700; color:var(--text-primary);">0</span>
+            <span id="atk-pct-ARP" style="font-size:10px; color:var(--text-muted); min-width:36px; text-align:right;">0%</span>
+          </span>
+        </div>
+        <div style="background:rgba(255,255,255,0.06); border-radius:3px; height:5px; overflow:hidden;">
+          <div id="atk-bar-ARP" style="height:100%; width:0%; background:#00B0FF; border-radius:3px; transition:width .4s ease;"></div>
+        </div>
+      </div>
+
+    </div><!-- /grid -->
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     CHARTS + PREDICTION + SYSTEM  (3-column)
+══════════════════════════════════════════════════════════════ -->
+<div class="grid-3" id="section-charts">
+
+  <!-- PPS + BPS Charts -->
+  <div style="display:flex; flex-direction:column; gap:14px;">
+    <div class="chart-panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">📈</span> Packets / sec</div>
+      </div>
+      <canvas id="ppsChart"></canvas>
+    </div>
+    <div class="chart-panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">📡</span> Bytes / sec</div>
+      </div>
+      <canvas id="bpsChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Distribution + Status -->
+  <div style="display:flex; flex-direction:column; gap:14px;">
+    <div class="chart-panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">🍩</span> Traffic Distribution</div>
+      </div>
+      <canvas id="distChart"></canvas>
+    </div>
+    <div class="chart-panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">📊</span> Packet Status</div>
+      </div>
+      <canvas id="statusChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Prediction + System -->
+  <div style="display:flex; flex-direction:column; gap:14px;" id="section-prediction">
+
+    <!-- Prediction Card -->
+    <div class="prediction-card">
+      <div class="panel-header" style="margin-bottom:0;">
+        <div class="panel-title"><span class="icon">🤖</span> ML Prediction</div>
+      </div>
+      <div class="prediction-status normal" id="prediction-status">✓ NORMAL TRAFFIC</div>
+      <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted);">
+        <span>Attack Probability</span>
+        <span id="prediction-prob" style="color:var(--text-primary); font-weight:600;">0.0%</span>
+      </div>
+      <div class="confidence-bar-wrap">
+        <div class="confidence-bar" id="confidence-bar" style="width:0%"></div>
+      </div>
+
+      <!-- Mitigation Status -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding:8px 10px; background:var(--bg-card, rgba(255,255,255,0.03)); border:1px solid var(--border-subtle); border-radius:6px;">
+        <span style="font-size:11px; color:var(--text-muted); font-weight:600; text-transform:uppercase; letter-spacing:.5px;">Mitigation</span>
+        <span id="mitigation-status" class="badge-neon green" style="font-size:11px; padding:2px 10px;">✅ Allowed</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); margin-top:4px; padding:0 2px;">
+        <span>Last Action</span>
+        <span id="mitigation-last-action" style="font-family:var(--font-mono,'JetBrains Mono',monospace);">—</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); margin-top:2px; padding:0 2px;">
+        <span>Blocked from</span>
+        <span id="mitigation-src-ip" style="font-family:var(--font-mono,'JetBrains Mono',monospace);">—</span>
+      </div>
+
+      <div class="chart-panel" style="padding:12px; margin-top:4px;">
+        <div class="panel-header" style="margin-bottom:6px;">
+          <div class="panel-title" style="font-size:10px;"><span class="icon">📉</span> Confidence History</div>
+        </div>
+        <canvas id="confChart" style="max-height:90px;"></canvas>
+      </div>
+    </div>
+
+    <!-- System Panel -->
+    <div class="system-panel" id="section-system">
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">🖥</span> System</div>
+      </div>
+      <div class="system-row">
+        <span class="label">CPU Usage</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="usage-bar-wrap"><div class="usage-bar" id="cpu-bar" style="width:0%"></div></div>
+          <span class="value" id="sys-cpu">0%</span>
+        </div>
+      </div>
+      <div class="system-row">
+        <span class="label">RAM Usage</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="usage-bar-wrap"><div class="usage-bar" id="ram-bar" style="width:0%"></div></div>
+          <span class="value" id="sys-ram">0%</span>
+        </div>
+      </div>
+      <div class="system-row">
+        <span class="label">RAM</span>
+        <span class="value" id="sys-ram-gb">— / — GB</span>
+      </div>
+      <div class="system-row">
+        <span class="label">Controller</span>
+        <span class="value text-accent-green">Ryu Active</span>
+      </div>
+      <div class="system-row">
+        <span class="label">Simulation</span>
+        <span class="value" id="sys-sim-state">IDLE</span>
+      </div>
+      <div class="system-row">
+        <span class="label">Flask</span>
+        <span class="value text-accent-green">● Running</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     ATTACK PREDICTION — EARLY WARNING
+══════════════════════════════════════════════════════════════ -->
+<section id="section-early-warning" style="margin-bottom:14px;">
+  <div class="chart-panel" id="ew-panel" style="padding:18px 20px; border-top:2px solid rgba(255,23,68,0.3); transition:border-top-color 0.5s ease;">
+
+    <!-- Header -->
+    <div class="panel-header" style="margin-bottom:16px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="panel-title"><span id="ew-icon">🟢</span> Attack Prediction — Early Warning System</div>
+        <span id="ew-risk-badge" style="
+          font-size:11px; font-weight:700; padding:3px 12px;
+          border-radius:20px; border:1px solid; letter-spacing:.5px;
+          color:#43A047; background:rgba(67,160,71,0.1); border-color:rgba(67,160,71,0.4);
+          transition: color .4s, background .4s, border-color .4s;">LOW RISK</span>
+      </div>
+      <div style="font-size:10px; color:var(--text-muted);">
+        Updated: <span id="ew-updated-at" style="font-family:monospace;">—</span>
+        &nbsp;|&nbsp; 30s sliding window
+      </div>
+    </div>
+
+    <!-- Risk Score bar -->
+    <div style="margin-bottom:18px;">
+      <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); margin-bottom:5px; font-weight:600; text-transform:uppercase; letter-spacing:.6px;">
+        <span>Risk Score</span>
+        <span id="ew-score-val" style="font-family:monospace; color:var(--text-primary);">0/100</span>
+      </div>
+      <div style="height:8px; background:rgba(255,255,255,0.06); border-radius:6px; overflow:hidden;">
+        <div id="ew-score-bar" style="height:100%; width:0%; background:#43A047; border-radius:6px; transition:width .6s ease, background .4s ease;"></div>
+      </div>
+    </div>
+
+    <!-- 4-column metric grid -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px;">
+
+      <!-- Block Rate -->
+      <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px 14px;">
+        <div style="font-size:9px; text-transform:uppercase; letter-spacing:.8px; color:var(--text-muted); font-weight:700; margin-bottom:8px;">🛡 Block Rate (30s)</div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;">
+          <span id="ew-block-rate" style="font-size:20px; font-weight:700; color:var(--text-primary); font-family:monospace;">0.0%</span>
+          <span id="ew-blocks-30s" style="font-size:10px; color:var(--text-muted);">0 blocks</span>
+        </div>
+      </div>
+
+      <!-- Avg Confidence -->
+      <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px 14px;">
+        <div style="font-size:9px; text-transform:uppercase; letter-spacing:.8px; color:var(--text-muted); font-weight:700; margin-bottom:8px;">🎯 Avg Confidence</div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;">
+          <span id="ew-avg-conf" style="font-size:20px; font-weight:700; color:var(--text-primary); font-family:monospace;">--</span>
+        </div>
+        <div style="height:4px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden;">
+          <div id="ew-conf-bar" style="height:100%; width:0%; background:#43A047; transition:width .5s ease, background .4s ease;"></div>
+        </div>
+      </div>
+
+      <!-- Packet Rate -->
+      <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px 14px;">
+        <div style="font-size:9px; text-transform:uppercase; letter-spacing:.8px; color:var(--text-muted); font-weight:700; margin-bottom:8px;">📶 Packet Rate</div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;">
+          <span id="ew-pps" style="font-size:20px; font-weight:700; color:var(--text-primary); font-family:monospace;">0</span>
+          <span style="font-size:10px; color:var(--text-muted);">pkt/s</span>
+        </div>
+        <div style="height:4px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden;">
+          <div id="ew-pps-bar" style="height:100%; width:0%; background:#4A90D9; transition:width .5s ease;"></div>
+        </div>
+      </div>
+
+      <!-- Predicted Attack Type -->
+      <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px 14px;">
+        <div style="font-size:9px; text-transform:uppercase; letter-spacing:.8px; color:var(--text-muted); font-weight:700; margin-bottom:8px;">⚠ Estimated Attack Type</div>
+        <div style="font-size:16px; font-weight:700; font-family:monospace; margin-top:10px;">
+          <span id="ew-attack-type" style="color:#607D8B;">--</span>
+        </div>
+      </div>
+
+    </div><!-- /metric grid -->
+
+    <!-- Early Warning Message -->
+    <div id="ew-message-box" style="
+      padding:10px 14px;
+      border-left:3px solid #43A047;
+      border-radius:0 8px 8px 0;
+      background:rgba(255,255,255,0.03);
+      font-size:12px;
+      transition: border-left-color .4s ease;">
+      <span style="font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:var(--text-muted);">Early Warning Message</span><br>
+      <span id="ew-message" style="color:var(--text-primary); margin-top:2px; display:block;">Waiting for simulation data…</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     AI EXPLANATION (XAI)
+══════════════════════════════════════════════════════════════ -->
+<section id="section-xai" class="xai-section">
+  <div class="panel-header" style="margin-bottom:14px;">
+    <div class="panel-title"><span class="icon">🧠</span> AI Explanation — Why was this packet classified?</div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <span id="xai-status-badge" class="badge-neon grey" style="font-size:10px;">Ready</span>
+      <button class="btn-neon blue" id="btn-explain" style="padding:5px 14px; font-size:12px;">
+        ⚡ Explain Last Prediction
+      </button>
+    </div>
+  </div>
+
+  <div class="xai-body">
+
+    <!-- Left: verdict + summary + bar chart -->
+    <div class="xai-left">
+      <div class="xai-verdict normal" id="xai-verdict">
+        <span id="xai-verdict-icon">✓</span>
+        <span id="xai-verdict-label">NORMAL TRAFFIC</span>
+        <span class="xai-confidence" id="xai-confidence">0.00%</span>
+      </div>
+
+      <div class="xai-summary" id="xai-summary">
+        Click "Explain Last Prediction" or trigger an attack to see a real-time
+        SHAP explanation of the model's decision.
+      </div>
+
+      <div class="xai-chart-wrap">
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:6px;">
+          Feature Impact (SHAP values — positive = pushes toward DDoS)
+        </div>
+        <canvas id="xaiChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Right: top features table -->
+    <div class="xai-right">
+      <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px; font-weight:600; text-transform:uppercase; letter-spacing:.5px;">
+        Top Contributing Features
+      </div>
+      <div id="xai-feature-list" class="xai-feature-list">
+        <div class="xai-empty">No explanation yet</div>
+      </div>
+
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border-subtle);">
+        <div style="font-size:10px; color:var(--text-muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:.5px;">Model Info</div>
+        <div class="xai-meta-row"><span>Method</span><span>SHAP TreeExplainer</span></div>
+        <div class="xai-meta-row"><span>Model</span><span>Random Forest (100 trees)</span></div>
+        <div class="xai-meta-row"><span>Features</span><span id="xai-feat-count">15 selected</span></div>
+        <div class="xai-meta-row"><span>Dataset</span><span>NSL-KDD</span></div>
+        <div class="xai-meta-row"><span>Last Updated</span><span id="xai-timestamp">—</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     ALERTS + LOGS  (2-column)
+══════════════════════════════════════════════════════════════ -->
+<div class="grid-2">
+
+  <!-- Alert Panel -->
+<!-- ══════════════════════════════════════════════════════════════
+     PERFORMANCE COMPARISON
+══════════════════════════════════════════════════════════════ -->
+<section id="section-perf" style="margin-bottom:14px;">
+  <div class="chart-panel" style="padding:18px 20px;">
+
+    <!-- Header -->
+    <div class="panel-header" style="margin-bottom:18px;">
+      <div class="panel-title"><span class="icon">🏆</span> Performance Comparison — SVM vs Random Forest vs Hybrid</div>
+      <span id="perf-loading" style="font-size:11px; color:var(--text-muted);">Loading metrics…</span>
+    </div>
+
+    <!-- Summary cards -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-bottom:20px;">
+
+      <div style="background:rgba(67,160,71,0.08); border:1px solid rgba(67,160,71,0.3); border-radius:10px; padding:14px 16px;">
+        <div style="font-size:9px; text-transform:uppercase; letter-spacing:.8px; color:#43A047; font-weight:700; margin-bottom:6px;">🥇 Best Accuracy</div>
+        <div id="perf-best-accuracy" style="font-size:15px; font-weight:700; color:var(--text-primary);">—</div>
+        <div id="perf-best-accuracy-val" style="font-size:11px; color:var(--text-muted); margin-top:2px;">—</div>
+      </div>
+
+      <div style="background:rgba(0,176,255,0.08); border:1px solid rgba(0,176,255,0.3); border-radius:10px; padding:14px 16px;">
+        <div style="font-size:9px; text-transform:uppercase; letter-spacing:.8px; color:#00B0FF; font-weight:700; margin-bottom:6px;">⚡ Fastest Detection</div>
+        <div id="perf-fastest" style="font-size:15px; font-weight:700; color:var(--text-primary);">—</div>
+        <div id="perf-fastest-val" style="font-size:11px; color:var(--text-muted); margin-top:2px;">—</div>
+      </div>
+
+      <div style="background:rgba(231,76,60,0.08); border:1px solid rgba(231,76,60,0.3); border-radius:10px; padding:14px 16px;">
+        <div style="font-size:9px; text-transform:uppercase; letter-spacing:.8px; color:#E74C3C; font-weight:700; margin-bottom:6px;">✅ Recommended</div>
+        <div id="perf-recommended" style="font-size:15px; font-weight:700; color:var(--text-primary);">—</div>
+        <div id="perf-recommended-reason" style="font-size:10px; color:var(--text-muted); margin-top:2px; line-height:1.4;">—</div>
+      </div>
+
+    </div>
+
+    <!-- Charts grid (2×3 layout) -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px;">
+
+      <div class="chart-panel" style="padding:12px;">
+        <div class="panel-header" style="margin-bottom:8px;">
+          <div class="panel-title" style="font-size:11px;"><span class="icon">🎯</span> Accuracy (%)</div>
+        </div>
+        <canvas id="perfAccChart" style="max-height:160px;"></canvas>
+      </div>
+
+      <div class="chart-panel" style="padding:12px;">
+        <div class="panel-header" style="margin-bottom:8px;">
+          <div class="panel-title" style="font-size:11px;"><span class="icon">🎯</span> Precision (%)</div>
+        </div>
+        <canvas id="perfPrecChart" style="max-height:160px;"></canvas>
+      </div>
+
+      <div class="chart-panel" style="padding:12px;">
+        <div class="panel-header" style="margin-bottom:8px;">
+          <div class="panel-title" style="font-size:11px;"><span class="icon">📡</span> Recall (%)</div>
+        </div>
+        <canvas id="perfRecChart" style="max-height:160px;"></canvas>
+      </div>
+
+      <div class="chart-panel" style="padding:12px;">
+        <div class="panel-header" style="margin-bottom:8px;">
+          <div class="panel-title" style="font-size:11px;"><span class="icon">⚖️</span> F1 Score (%)</div>
+        </div>
+        <canvas id="perfF1Chart" style="max-height:160px;"></canvas>
+      </div>
+
+      <div class="chart-panel" style="padding:12px;">
+        <div class="panel-header" style="margin-bottom:8px;">
+          <div class="panel-title" style="font-size:11px;"><span class="icon">⏱</span> Detection Time (ms)</div>
+        </div>
+        <canvas id="perfTimeChart" style="max-height:160px;"></canvas>
+      </div>
+
+      <!-- Metrics table -->
+      <div class="chart-panel" style="padding:12px;">
+        <div class="panel-header" style="margin-bottom:8px;">
+          <div class="panel-title" style="font-size:11px;"><span class="icon">📋</span> Full Metrics Table</div>
+        </div>
+        <table style="width:100%; border-collapse:collapse; font-size:11px;">
+          <thead>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.08);">
+              <th style="text-align:left; padding:4px 6px; color:var(--text-muted); font-weight:600; text-transform:uppercase; font-size:9px; letter-spacing:.5px;">Model</th>
+              <th style="text-align:right; padding:4px 6px; color:var(--text-muted); font-weight:600; text-transform:uppercase; font-size:9px; letter-spacing:.5px;">Acc</th>
+              <th style="text-align:right; padding:4px 6px; color:var(--text-muted); font-weight:600; text-transform:uppercase; font-size:9px; letter-spacing:.5px;">Prec</th>
+              <th style="text-align:right; padding:4px 6px; color:var(--text-muted); font-weight:600; text-transform:uppercase; font-size:9px; letter-spacing:.5px;">Rec</th>
+              <th style="text-align:right; padding:4px 6px; color:var(--text-muted); font-weight:600; text-transform:uppercase; font-size:9px; letter-spacing:.5px;">F1</th>
+              <th style="text-align:right; padding:4px 6px; color:var(--text-muted); font-weight:600; text-transform:uppercase; font-size:9px; letter-spacing:.5px;">ms</th>
+            </tr>
+          </thead>
+          <tbody id="perf-table-body">
+            <tr><td colspan="6" style="padding:8px 6px; color:var(--text-muted); font-size:10px;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div><!-- /charts grid -->
+  </div>
+</section>
+
+  <!-- Alert Panel -->
+  <div class="alert-panel" id="section-alerts">
+    <div class="panel-header">
+      <div class="panel-title"><span class="icon">🔔</span> Alerts</div>
+      <button class="btn-neon ghost" id="btn-clear-alerts"
+              style="padding:3px 10px; font-size:11px;">Clear</button>
+    </div>
+    <div class="alert-list" id="alert-list">
+      <div class="alert-empty">No active alerts</div>
+    </div>
+  </div>
+
+  <!-- Log Panel -->
+  <div class="log-panel" id="section-logs">
+    <div class="panel-header">
+      <div class="panel-title"><span class="icon">📋</span> Live Log</div>
+      <button class="btn-neon ghost" id="btn-clear-log"
+              style="padding:3px 10px; font-size:11px;">Clear</button>
+    </div>
+    <div class="log-list" id="log-list">
+      <!-- Entries prepended by dashboard.js -->
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

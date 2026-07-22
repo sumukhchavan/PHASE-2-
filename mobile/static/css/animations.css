@@ -1,0 +1,221 @@
+/* ============================================================
+   mobile/static/css/animations.css
+   Remote Mobile Controller — CSS Keyframe Animations
+   ============================================================ */
+
+/* ── Spin ─────────────────────────────────────────────────────── */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ── Pulse (scale) ────────────────────────────────────────────── */
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%       { transform: scale(1.08); opacity: 0.75; }
+}
+
+/* ── Status dot pulse ─────────────────────────────────────────── */
+@keyframes dotPulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 currentColor; }
+  50%       { opacity: 0.7; box-shadow: 0 0 0 4px transparent; }
+}
+
+/* ── Stat value flash on update ───────────────────────────────── */
+@keyframes valueFlash {
+  0%   { color: #fff; text-shadow: 0 0 12px rgba(255,255,255,0.8); }
+  100% { color: inherit; text-shadow: none; }
+}
+
+/* ── Alert flash ──────────────────────────────────────────────── */
+@keyframes alertFlash {
+  0%   { background: rgba(239, 68, 68, 0.35); }
+  50%  { background: rgba(239, 68, 68, 0.08); }
+  100% { background: rgba(239, 68, 68, 0.12); }
+}
+
+/* ── Toast slide in from top ──────────────────────────────────── */
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ── Toast fade out ───────────────────────────────────────────── */
+@keyframes toastOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    max-height: 80px;
+    margin-bottom: 0;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+    max-height: 0;
+    margin-bottom: -8px;
+    padding: 0;
+  }
+}
+
+/* ── Log entry slide in ───────────────────────────────────────── */
+@keyframes logEntrySlide {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ── Card entry ───────────────────────────────────────────────── */
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Attack pulse glow on attack buttons ──────────────────────── */
+@keyframes attackPulse {
+  0%   { box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35); }
+  50%  { box-shadow: 0 4px 28px rgba(239, 68, 68, 0.7), 0 0 0 4px rgba(239, 68, 68, 0.15); }
+  100% { box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35); }
+}
+
+/* ── Running state banner pulse ───────────────────────────────── */
+@keyframes runningPulse {
+  0%, 100% { border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.12); }
+  50%       { border-color: rgba(16, 185, 129, 0.65); background: rgba(16, 185, 129, 0.20); }
+}
+
+/* ── Skeleton loading shimmer ─────────────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+/* ── Connection dot blink ─────────────────────────────────────── */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.2; }
+}
+
+/* ── Number count-up flash ────────────────────────────────────── */
+@keyframes countUp {
+  0%   { transform: translateY(4px); opacity: 0; }
+  100% { transform: translateY(0);   opacity: 1; }
+}
+
+/* ── Background glow pulse ────────────────────────────────────── */
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.30; }
+  50%       { opacity: 0.55; }
+}
+
+/* ── Slide up (page load) ─────────────────────────────────────── */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Fade in ──────────────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Button ripple ────────────────────────────────────────────── */
+@keyframes ripple {
+  0%   { transform: scale(0); opacity: 0.6; }
+  100% { transform: scale(4); opacity: 0; }
+}
+
+/* ── Wiggle on error ──────────────────────────────────────────── */
+@keyframes wiggle {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-6px); }
+  40%       { transform: translateX(6px); }
+  60%       { transform: translateX(-4px); }
+  80%       { transform: translateX(4px); }
+}
+
+/* ── Applied Animation Classes ────────────────────────────────── */
+
+/* Page load stagger for sections */
+.mobile-container > .section-gap:nth-child(1) { animation: slideUp 0.4s ease 0.05s both; }
+.mobile-container > .section-gap:nth-child(2) { animation: slideUp 0.4s ease 0.10s both; }
+.mobile-container > .section-gap:nth-child(3) { animation: slideUp 0.4s ease 0.15s both; }
+.mobile-container > .section-gap:nth-child(4) { animation: slideUp 0.4s ease 0.20s both; }
+.mobile-container > .section-gap:nth-child(5) { animation: slideUp 0.4s ease 0.25s both; }
+.mobile-container > .section-gap:nth-child(6) { animation: slideUp 0.4s ease 0.30s both; }
+.mobile-container > .section-gap:nth-child(7) { animation: slideUp 0.4s ease 0.35s both; }
+.mobile-container > .section-gap:nth-child(8) { animation: slideUp 0.4s ease 0.40s both; }
+
+/* Running state animation */
+.sim-state-banner.state-running {
+  animation: runningPulse 2.5s ease-in-out infinite;
+}
+
+/* Pulsing background glows */
+.bg-glow-1 { animation: glowPulse 4s ease-in-out infinite; }
+.bg-glow-2 { animation: glowPulse 5s ease-in-out infinite reverse; }
+
+/* Attack buttons pulse when attack is active */
+.btn-attack.active-attack {
+  animation: attackPulse 1.8s ease-in-out infinite;
+}
+
+/* Connecting dot blink */
+.status-dot.blink { animation: blink 1s step-end infinite; }
+
+/* Ripple effect on button press */
+.btn-control::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 12px; height: 12px;
+  margin-left: -6px; margin-top: -6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.35);
+  transform: scale(0);
+  pointer-events: none;
+  opacity: 0;
+}
+.btn-control.rippling::after {
+  animation: ripple 0.5s ease-out forwards;
+}
+
+/* Error wiggle on buttons */
+.btn-control.error-shake {
+  animation: wiggle 0.4s ease;
+}
+
+/* Skeleton shimmer for loading state */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0.04) 25%,
+    rgba(255,255,255,0.09) 50%,
+    rgba(255,255,255,0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-sm);
+  color: transparent !important;
+  user-select: none;
+}
+
+/* Connection overlay animation */
+.connection-overlay { animation: fadeIn 0.3s ease; }

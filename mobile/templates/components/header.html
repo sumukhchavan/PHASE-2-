@@ -1,0 +1,57 @@
+<!-- mobile/templates/components/header.html -->
+<!-- Sticky page header: project branding + connection status bar + clock -->
+
+<header class="page-header" role="banner">
+  <div class="page-header-inner">
+    <!-- Project Branding -->
+    <div class="d-flex align-items-start justify-content-between">
+      <div class="flex-grow-1">
+        <div class="project-badge">
+          <span>🛡</span>
+          <span>SDN · NOC Remote Controller</span>
+        </div>
+        <h1 class="project-title">Hybrid SVM-RF DDoS Detection</h1>
+        <p class="project-subtitle">Software Defined Networking Framework</p>
+      </div>
+      <!-- Live Clock -->
+      <div class="live-clock ms-2" id="live-clock" aria-label="Current time">
+        --:--:--
+      </div>
+    </div>
+
+    <!-- Connection Status Bar -->
+    <div class="status-bar mt-2" role="status" aria-label="System connection status">
+
+      <!-- WebSocket -->
+      <span class="status-badge connecting" id="badge-ws">
+        <span class="status-dot blink" aria-hidden="true"></span>
+        <span id="badge-ws-text">WS Connecting</span>
+      </span>
+
+      <!-- API -->
+      <span class="status-badge offline" id="badge-api">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="badge-api-text">API …</span>
+      </span>
+
+      <!-- Simulation Engine -->
+      <span class="status-badge offline" id="badge-sim">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="badge-sim-text">Sim: IDLE</span>
+      </span>
+
+      <!-- Dashboard -->
+      <span class="status-badge offline" id="badge-dashboard">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="badge-dashboard-text">Dash: …</span>
+      </span>
+
+      <!-- Ryu Controller -->
+      <span class="status-badge offline" id="badge-controller">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="badge-controller-text">Ctrl: …</span>
+      </span>
+
+    </div>
+  </div>
+</header>
